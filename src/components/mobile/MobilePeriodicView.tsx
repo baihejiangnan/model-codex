@@ -9,6 +9,7 @@ import {
 } from '../../data/geminiModels';
 import { getElementRankings } from '../../data/leaderboards';
 import type { ChemicalElement, HeatmapLens } from '../../types/periodic';
+import { ResourceHubSection } from '../ResourceHubSection';
 
 interface MobilePeriodicViewProps {
   lens: HeatmapLens;
@@ -505,6 +506,9 @@ export function MobilePeriodicView({
           </div>
         )}
       </div>
+
+      {/* Useful AI Resource Portals at Bottom of Mobile Home */}
+      {!normalizedQuery && <ResourceHubSection compact />}
     </section>
   );
 }

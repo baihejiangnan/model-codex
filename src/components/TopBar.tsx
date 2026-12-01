@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  ArrowUpRight,
   Atom,
   Cards,
+  Compass,
   GridFour,
   MagnifyingGlass,
   Snowflake,
@@ -10,6 +12,7 @@ import {
   Wallet,
   X,
 } from '@phosphor-icons/react';
+import { USEFUL_RESOURCES } from '../data/resources';
 import type { ViewMode } from '../types/periodic';
 import type { VeilPreset } from './WinterAtmosphere';
 
@@ -45,7 +48,9 @@ export function TopBar({
   onCycleVeil,
 }: TopBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const [linksOpen, setLinksOpen] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -55,11 +60,27 @@ export function TopBar({
       if (e.key === '/' && !isTyping) {
         e.preventDefault();
         inputRef.current?.focus();
+      } else if (e.key === 'Escape' && linksOpen) {
+        setLinksOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [linksOpen]);
+
+  useEffect(() => {
+    if (!linksOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+        setLinksOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    return () => window.removeEventListener('mousedown', onPointerDown);
+  }, [linksOpen]);
+
+  const featuredLinks = USEFUL_RESOURCES.filter((r) => r.featured);
+  const refLinks = USEFUL_RESOURCES.filter((r) => !r.featured);
 
   return (
     <header className="sticky top-0 z-30 h-14 glass-header">
@@ -75,13 +96,13 @@ export function TopBar({
             <h1 className="font-display text-[15px] font-bold tracking-tight text-[#132238] whitespace-nowrap">
               大模型万象谱
             </h1>
-            <span className="hidden lg:inline font-mono-tech text-[10.5px] text-[#466080] whitespace-nowrap">
+            <span className="hidden xl:inline font-mono-tech text-[10.5px] text-[#466080] whitespace-nowrap">
               Model Codex · 2026
             </span>
           </div>
         </div>
 
-        {/* Exact Center: 3-Tab Segmented Switcher with Silky Spring layoutId Indicator */}
+        {/* Exact Center: 5-Tab Segmented Switcher with Silky Spring layoutId Indicator */}
         <nav
           className="justify-self-center inline-flex items-center p-1 rounded-[8px] bg-white/75 border border-white shadow-[0_2px_12px_rgba(19,34,56,0.06)]"
           role="tablist"
@@ -121,8 +142,117 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Right: Invariant Global Controls (Snow Veil + Quick Search — fixed width, never shifts) */}
+        {/* Right: Invariant Global Controls (Resource Portals + Snow Veil + Quick Search — fixed width, never shifts) */}
         <div className="flex items-center gap-2 justify-self-end">
+          {/* Quick Resource Portals Popover */}
+          <div ref={popoverRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setLinksOpen((prev) => !prev)}
+              aria-expanded={linksOpen}
+              aria-label="打开精选实用网站导航"
+              title="精选 AI 实用网站：AI HOT / AiCheap / AI使用指南 / 权威原榜"
+              className={`inline-flex items-center justify-center gap-1 w-[68px] h-8 rounded-[6px] border text-[11.5px] font-semibold shadow-2xs transition-colors whitespace-nowrap cursor-pointer active:translate-y-[1px] ${
+                linksOpen
+                  ? 'bg-[#1D7BFF] text-white border-[#1D7BFF]'
+                  : 'bg-white/82 hover:bg-white border-white text-[#132238]'
+              }`}
+            >
+              <Compass
+                size={13.5}
+                weight="bold"
+                className={linksOpen ? 'text-white shrink-0' : 'text-[#0D9488] shrink-0'}
+              />
+              <span>导航</span>
+            </button>
+
+            <AnimatePresence>
+              {linksOpen && (
+                <motion.div
+                  key="topbar-links-popover"
+                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                  transition={{ duration: 0.14 }}
+                  className="absolute right-0 top-10 z-50 w-[360px] rounded-[12px] p-3.5 glass-drawer border border-white shadow-[0_18px_46px_rgba(19,34,56,0.18)] space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Compass size={15} weight="bold" className="text-[#0D9488]" />
+                      <span className="font-display text-[13.5px] font-bold text-[#132238]">
+                        精选实用网站传送门
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setLinksOpen(false)}
+                      aria-label="关闭传送门"
+                      className="text-[#748CA8] hover:text-[#132238] cursor-pointer"
+                    >
+                      <X size={14} weight="bold" />
+                    </button>
+                  </div>
+
+                  {/* Primary 3 Recommended Sites */}
+                  <div className="space-y-1.5">
+                    {featuredLinks.map((item) => (
+                      <a
+                        key={item.id}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block p-2.5 rounded-[8px] bg-white/90 hover:bg-white border border-white hover:border-[#1D7BFF]/55 shadow-2xs transition-all"
+                        style={{ borderLeftWidth: '3px', borderLeftColor: item.accentHex }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-display text-[13px] font-bold text-[#132238] group-hover:text-[#1D7BFF] truncate">
+                              {item.name}
+                            </span>
+                            <span
+                              className="font-mono-tech text-[9px] font-bold px-1.5 py-0.5 rounded text-white shrink-0"
+                              style={{ backgroundColor: item.accentHex }}
+                            >
+                              {item.category}
+                            </span>
+                          </div>
+                          <ArrowUpRight
+                            size={13}
+                            weight="bold"
+                            className="text-[#748CA8] group-hover:text-[#1D7BFF] shrink-0"
+                          />
+                        </div>
+                        <p className="text-[11px] text-[#466080] mt-0.5 line-clamp-2 leading-snug">
+                          {item.description}
+                        </p>
+                      </a>
+                    ))}
+                  </div>
+
+                  {/* Official Benchmark / Gateway Quick Links */}
+                  <div className="pt-2 border-t border-[#DCEBFC] grid grid-cols-2 gap-1.5">
+                    {refLinks.map((item) => (
+                      <a
+                        key={item.id}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group px-2.5 py-1.5 rounded-[7px] bg-white/85 hover:bg-white border border-white hover:border-[#1D7BFF]/45 flex items-center justify-between gap-1 text-[11.5px] font-semibold text-[#132238] hover:text-[#1D7BFF] transition-colors"
+                      >
+                        <span className="truncate">{item.name}</span>
+                        <ArrowUpRight size={11.5} weight="bold" className="shrink-0 text-[#748CA8] group-hover:text-[#1D7BFF]" />
+                      </a>
+                    ))}
+                  </div>
+
+                  <p className="text-[9.5px] text-[#748CA8] leading-snug">
+                    注：外部站点仅作资讯、比价与查榜参考，本站不对外部交易作担保。
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
           <button
             type="button"
             onClick={onCycleVeil}
@@ -133,7 +263,7 @@ export function TopBar({
             <span>{VEIL_LABELS[veil]}</span>
           </button>
 
-          <div className="relative w-28 sm:w-40 lg:w-48">
+          <div className="relative w-28 sm:w-36 lg:w-44">
             <MagnifyingGlass
               size={13.5}
               weight="bold"

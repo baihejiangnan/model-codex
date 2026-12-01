@@ -14,6 +14,7 @@ import {
   SUBSCRIPTION_PLANS,
   TOP_VALUE_PICKS,
 } from '../data/subscriptions';
+import { ResourceHubSection } from './ResourceHubSection';
 import type {
   SubscriptionBudgetBucket,
   SubscriptionPlan,
@@ -294,6 +295,9 @@ export function SubscriptionView({ searchQuery }: SubscriptionViewProps) {
           </div>
         )}
       </div>
+
+      {/* SECTION 4: Curated Useful AI Resource Portals */}
+      <ResourceHubSection />
     </section>
   );
 }
