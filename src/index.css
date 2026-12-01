@@ -1,0 +1,284 @@
+@import "tailwindcss";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@layer base {
+  :root {
+    /* Palette directly sampled from the winter sunlight anime key visual */
+    --snow-canvas: #EEF6FF;
+    --ice-azure: #1D7BFF;
+    --ice-sky: #60B2FF;
+    --camellia-crimson: #E0282E;
+    --ink-indigo: #132238;
+    --ink-steel: #466080;
+    --ink-mist: #748CA8;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    background-color: var(--snow-canvas);
+    color: var(--ink-indigo);
+    /* Lock scrollbar gutter permanently so switching between 1-screen and scrollable views never causes horizontal jitter */
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+  }
+}
+
+.font-display {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Frosted crystal glass panels (with reduced-transparency fallback) */
+.glass-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 250, 255, 0.70) 100%);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 24px rgba(29, 123, 255, 0.06);
+}
+
+.glass-stage {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(242, 249, 255, 0.72) 55%, rgba(255, 245, 246, 0.72) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 10px 30px rgba(19, 34, 56, 0.07),
+    0 2px 10px rgba(29, 123, 255, 0.06);
+}
+
+.glass-drawer {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(245, 250, 255, 0.90) 100%);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border-left: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: -12px 0 40px rgba(19, 34, 56, 0.12);
+}
+
+.glass-dock {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 249, 255, 0.86) 100%);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-bottom: none;
+  box-shadow: 0 -10px 32px rgba(19, 34, 56, 0.09);
+}
+
+/* Raised luminous crystal tile for released Gemini 4 & Atlas specimens (GPU-light, zero per-cell backdrop-blur jank) */
+.specimen-crystal {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 249, 255, 0.92) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 14px rgba(19, 34, 56, 0.08),
+    0 1px 3px rgba(29, 123, 255, 0.08);
+}
+.specimen-crystal:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 1) 0%, rgba(247, 252, 255, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 26px rgba(29, 123, 255, 0.18),
+    0 2px 8px rgba(224, 40, 46, 0.09);
+}
+
+/* Deluxe Anime Collectible Foil Card outer porcelain bezel (compositor-friendly translucent frost) */
+.foil-card-shell {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 249, 255, 0.94) 58%, rgba(255, 247, 248, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 14px 34px rgba(19, 34, 56, 0.10),
+    0 3px 10px rgba(29, 123, 255, 0.07);
+}
+.foil-card-shell:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 22px 46px rgba(19, 34, 56, 0.15),
+    0 6px 20px rgba(29, 123, 255, 0.16);
+}
+
+/* Vertical Japanese/Chinese calligraphic specimen stamp */
+.vertical-seal {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.14em;
+}
+
+/* Delicate diagonal metallic gloss sweep on hover */
+@keyframes foil-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+.group:hover .foil-sweep-bar {
+  animation: foil-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Quiet frosted ice-pane cell for the 105 standard IUPAC elements (zero per-cell backdrop-filter for 120fps switching) */
+.tile-ice-pane {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.tile-ice-pane:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(29, 123, 255, 0.45);
+  box-shadow: 0 4px 14px rgba(29, 123, 255, 0.11);
+}
+
+/* Speculative frontier slot with crystalline azure/crimson corner reticles */
+.speculative-reticle {
+  position: relative;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(154, 196, 245, 0.82);
+}
+.speculative-reticle:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(29, 123, 255, 0.65);
+}
+.speculative-reticle::before,
+.speculative-reticle::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.speculative-reticle::before {
+  top: 2px;
+  left: 2px;
+  border-top: 1.5px solid #2B87FF;
+  border-left: 1.5px solid #2B87FF;
+}
+.speculative-reticle::after {
+  bottom: 2px;
+  right: 2px;
+  border-bottom: 1.5px solid #E0282E;
+  border-right: 1.5px solid #E0282E;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-header,
+  .glass-stage,
+  .glass-drawer,
+  .glass-dock,
+  .specimen-crystal,
+  .tile-ice-pane,
+  .speculative-reticle {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #FFFFFF !important;
+  }
+}
+
+/* Gentle sunlit winter snow-mote drift */
+@keyframes snow-mote-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(12px, -18px, 0) scale(1.15);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-6px, -36px, 0) scale(0.88);
+    opacity: 0.25;
+  }
+}
+
+.snow-mote {
+  animation: snow-mote-float var(--mote-dur, 10s) ease-in-out var(--mote-delay, 0s) infinite alternate;
+}
+
+/* Bohr orbital spin animation */
+@keyframes bohr-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bohr-orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.bohr-ring-cw {
+  transform-origin: 100px 100px;
+  animation: bohr-orbit-cw var(--orbit-duration, 16s) linear infinite;
+}
+.bohr-ring-ccw {
+  transform-origin: 100px 100px;
+  animation: bohr-orbit-ccw var(--orbit-duration, 22s) linear infinite;
+}
+
+/* Constellation G-key path draw (normalized via SVG pathLength="1") */
+@keyframes constellation-trace {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.95;
+  }
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.96;
+  }
+}
+
+.constellation-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: constellation-trace 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bohr-ring-cw,
+  .bohr-ring-ccw,
+  .snow-mote {
+    animation: none !important;
+  }
+  .constellation-path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* Custom slim scrollbar */
+.thin-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(29, 123, 255, 0.25);
+  border-radius: 3px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(29, 123, 255, 0.45);
+}
