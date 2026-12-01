@@ -25,10 +25,25 @@
     font-family: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     background-color: var(--snow-canvas);
     color: var(--ink-indigo);
-    /* Lock scrollbar gutter permanently so switching between 1-screen and scrollable views never causes horizontal jitter */
-    overflow-y: scroll;
-    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
   }
+
+  @media (min-width: 768px) {
+    html {
+      /* Lock scrollbar gutter permanently on desktop so switching between 1-screen and scrollable views never causes horizontal jitter */
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+  }
+}
+
+/* Hide scrollbars cleanly for mobile horizontal chip strips & carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .font-display {

@@ -7,6 +7,7 @@ import {
   MagnifyingGlass,
   Snowflake,
   Trophy,
+  Wallet,
   X,
 } from '@phosphor-icons/react';
 import type { ViewMode } from '../types/periodic';
@@ -32,6 +33,7 @@ const NAV_TABS: { id: ViewMode; label: string; activeBg: string; icon: typeof At
   { id: 'cards', label: '典藏卡牌', activeBg: '#E0282E', icon: Cards },
   { id: 'leaderboard', label: '榜单', activeBg: '#B45309', icon: Trophy },
   { id: 'atlas', label: '生态矩阵', activeBg: '#132238', icon: GridFour },
+  { id: 'pricing', label: '订阅推荐', activeBg: '#0D9488', icon: Wallet },
 ];
 
 export function TopBar({
@@ -95,7 +97,7 @@ export function TopBar({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onModeChange(tab.id)}
-                className={`relative inline-flex items-center justify-center gap-1.5 w-[78px] sm:w-[92px] h-7 rounded-[6px] text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative inline-flex items-center justify-center gap-1.5 w-[78px] lg:w-[88px] h-7 rounded-[6px] text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   active ? 'text-white' : 'text-[#466080] hover:text-[#132238]'
                 }`}
               >

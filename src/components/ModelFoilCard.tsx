@@ -79,6 +79,7 @@ export function ModelFoilCard({
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     if (reduceMotion || !cardRef.current) return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
     const rect = cardRef.current.getBoundingClientRect();
     mouseX.set((e.clientX - rect.left) / rect.width);
     mouseY.set((e.clientY - rect.top) / rect.height);

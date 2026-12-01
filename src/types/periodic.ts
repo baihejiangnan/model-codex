@@ -92,7 +92,58 @@ export interface SpeculativeSlot {
 }
 
 export type HeatmapLens = 'default' | 'intelligence' | 'speed' | 'value' | 'mass';
-export type ViewMode = 'gemini' | 'cards' | 'leaderboard' | 'atlas';
+export type ViewMode = 'gemini' | 'cards' | 'leaderboard' | 'atlas' | 'pricing';
+
+export type SubscriptionTierGrade = 'S' | 'A' | 'B' | 'C';
+export type SubscriptionBudgetBucket = 'budget' | 'mainstream' | 'heavy';
+export type SubscriptionRegion = 'global' | 'cn';
+
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  provider: string;
+  region: SubscriptionRegion;
+  budgetBucket: SubscriptionBudgetBucket;
+  grade: SubscriptionTierGrade;
+  verdictBadge: string;
+  accentHex: string;
+  /** Primary display price (e.g. "$19.99/月" or "¥40/月") */
+  priceLabel: string;
+  /** Normalized monthly RMB equivalent for apples-to-apples sorting */
+  monthlyRmbApprox: number;
+  /** Annual or first-month promo note */
+  promoNote?: string;
+  /** Overall cost-performance score (0-100) derived from quota, model tier & API leverage */
+  valueScore: number;
+  /** Estimated API leverage multiplier for sorting (e.g. 35 means ~35x vs list API) */
+  leverageNumeric: number;
+  /** Human-readable leverage summary */
+  leverageLabel: string;
+  /** Flagship / key models included */
+  includedModels: string[];
+  /** Concise quota & rate-limit headline */
+  quotaHeadline: string;
+  /** Detailed quota & reset window breakdown */
+  quotaDetail: string;
+  /** Bundled perks (cloud storage, video credits, IDE, etc.) */
+  extras?: string;
+  /** Why it's worth buying */
+  pros: string;
+  /** Honest caveats, caps, or recent shrinkages */
+  caveat: string;
+  /** Best fit audience tags */
+  bestFor: string[];
+  /** Scenario filters */
+  scenarios: ('coding' | 'daily' | 'cn-direct' | 'caution')[];
+  /** Three visual micro-scores (0-100) */
+  scores: {
+    quota: number;
+    modelPower: number;
+    leverage: number;
+  };
+  /** Verification snapshot date */
+  verifiedDate: string;
+}
 
 export interface ModelRankings {
   /** Deduplicated model rank on Artificial Analysis Intelligence Index v5.0.1 (2026-11-23) */
