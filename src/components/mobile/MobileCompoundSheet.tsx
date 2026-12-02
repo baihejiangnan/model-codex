@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Flask, Plus, Trash, X } from '@phosphor-icons/react';
 import {
@@ -6,7 +6,12 @@ import {
   COMPOUND_UNIT_BY_ID,
   PRESET_COMPOUNDS,
 } from '../../data/ecosystemModels';
-import { buildCompoundFormula } from '../../utils/compoundFormula';
+import {
+  computeCompoundStats,
+  matchCompoundPreset,
+  resolveCompoundFormula,
+} from '../../utils/compoundFormula';
+import { ModalLayer } from '../ModalLayer';
 
 interface MobileCompoundSheetProps {
   open: boolean;
@@ -27,49 +32,25 @@ export function MobileCompoundSheet({
   onClear,
   onApplyPreset,
 }: MobileCompoundSheetProps) {
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
+  // 滚动锁 / Esc / 焦点陷阱 / 焦点归还统一交给 ModalLayer
+  const panelRef = useRef<HTMLElement>(null);
 
   const units = useMemo(
     () => unitIds.map((id) => COMPOUND_UNIT_BY_ID[id]).filter(Boolean),
     [unitIds],
   );
 
-  const formula = useMemo(() => buildCompoundFormula(units), [units]);
+  const matchedPreset = useMemo(
+    () => matchCompoundPreset(unitIds, PRESET_COMPOUNDS),
+    [unitIds],
+  );
 
-  const matchedPreset = useMemo(() => {
-    const sorted = [...unitIds].sort().join(',');
-    return PRESET_COMPOUNDS.find((p) => [...p.unitIds].sort().join(',') === sorted) ?? null;
-  }, [unitIds]);
+  const formula = useMemo(
+    () => resolveCompoundFormula(units, matchedPreset),
+    [units, matchedPreset],
+  );
 
-  const stats = useMemo(() => {
-    if (units.length === 0) {
-      return { intelligence: 0, speed: 0, agentic: 0, blendedCostPerM: 0 };
-    }
-    const maxInt = Math.max(...units.map((u) => u.metrics.intelligence));
-    const avgInt = units.reduce((a, u) => a + u.metrics.intelligence, 0) / units.length;
-    const maxSpd = Math.max(...units.map((u) => u.metrics.speed));
-    const avgSpd = units.reduce((a, u) => a + u.metrics.speed, 0) / units.length;
-    const maxAg = Math.max(...units.map((u) => u.metrics.agentic));
-    const avgAg = units.reduce((a, u) => a + u.metrics.agentic, 0) / units.length;
-
-    const avgBlendedPerM =
-      units.reduce((acc, u) => acc + (u.inputPricePerM * 0.75 + u.outputPricePerM * 0.25), 0) /
-      units.length;
-
-    return {
-      intelligence: Math.round(maxInt * 0.65 + avgInt * 0.35),
-      speed: Math.round(maxSpd * 0.6 + avgSpd * 0.4),
-      agentic: Math.round(maxAg * 0.6 + avgAg * 0.4),
-      blendedCostPerM: avgBlendedPerM,
-    };
-  }, [units]);
+  const stats = useMemo(() => computeCompoundStats(units), [units]);
 
   const quickAddPool = useMemo(
     () =>
@@ -85,6 +66,7 @@ export function MobileCompoundSheet({
     <AnimatePresence>
       {open && (
         <>
+          <ModalLayer panelRef={panelRef} onClose={onClose} lockScroll />
           <motion.div
             key="mobile-bench-backdrop"
             initial={{ opacity: 0 }}
@@ -98,12 +80,16 @@ export function MobileCompoundSheet({
 
           <motion.section
             key="mobile-bench-sheet"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            tabIndex={-1}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 36 }}
             aria-label="分子合成台底部面板"
-            className="fixed inset-x-0 bottom-0 z-50 max-h-[86dvh] rounded-t-[22px] glass-drawer flex flex-col overflow-hidden shadow-[0_-16px_48px_rgba(19,34,56,0.22)]"
+            className="fixed inset-x-0 bottom-0 z-50 max-h-[86dvh] rounded-t-[22px] glass-drawer flex flex-col overflow-hidden shadow-[0_-16px_48px_rgba(19,34,56,0.22)] focus:outline-none"
           >
             {/* Drag Handle */}
             <div className="pt-2.5 pb-1 flex justify-center shrink-0 bg-white/75">
@@ -168,7 +154,7 @@ export function MobileCompoundSheet({
                       <span className="w-24 text-[#466080] shrink-0">{bar.label}</span>
                       <div className="flex-1 h-1.5 rounded-full bg-[#DCEBFC] overflow-hidden">
                         <div
-                          className="h-full rounded-full transition-all duration-300"
+                          className="h-full rounded-full transition-[width] duration-300 ease-out"
                           style={{ width: `${bar.val}%`, backgroundColor: bar.hex }}
                         />
                       </div>

@@ -7,18 +7,17 @@ interface MobileBottomNavProps {
   onModeChange: (mode: ViewMode) => void;
 }
 
-const MOBILE_TABS: {
+/* Unified labels matching Desktop TopBar mental model */
+const MOBILE_NAV_ITEMS: {
   id: ViewMode;
   label: string;
-  accent: string;
-  softBg: string;
   icon: typeof Atom;
 }[] = [
-  { id: 'gemini', label: '元素谱', accent: '#1D7BFF', softBg: '#EAF4FF', icon: Atom },
-  { id: 'cards', label: '典藏卡', accent: '#E0282E', softBg: '#FFF1F2', icon: Cards },
-  { id: 'leaderboard', label: '双榜单', accent: '#B45309', softBg: '#FEF3C7', icon: Trophy },
-  { id: 'atlas', label: '生态库', accent: '#132238', softBg: '#E6EFF8', icon: GridFour },
-  { id: 'pricing', label: '性价比', accent: '#0D9488', softBg: '#ECFDF5', icon: Wallet },
+  { id: 'gemini', label: '周期表', icon: Atom },
+  { id: 'cards', label: '典藏卡', icon: Cards },
+  { id: 'leaderboard', label: '榜单', icon: Trophy },
+  { id: 'atlas', label: '生态矩阵', icon: GridFour },
+  { id: 'pricing', label: '订阅', icon: Wallet },
 ];
 
 export function MobileBottomNav({ mode, onModeChange }: MobileBottomNavProps) {
@@ -27,22 +26,21 @@ export function MobileBottomNav({ mode, onModeChange }: MobileBottomNavProps) {
   return (
     <nav
       aria-label="移动端主导航"
-      className="fixed bottom-0 inset-x-0 z-30 glass-dock rounded-t-[18px]"
+      className="fixed bottom-0 inset-x-0 z-30 glass-dock rounded-t-[16px]"
       style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 6px)' }}
     >
       <div className="grid grid-cols-5 px-1.5 pt-1.5 pb-1">
-        {MOBILE_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = mode === tab.id;
+        {MOBILE_NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = mode === item.id;
 
           return (
             <button
-              key={tab.id}
+              key={item.id}
               type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onModeChange(tab.id)}
-              className="relative flex flex-col items-center justify-center py-1 rounded-[12px] transition-transform active:scale-95"
+              aria-current={active ? 'page' : undefined}
+              onClick={() => onModeChange(item.id)}
+              className="relative flex flex-col items-center justify-center py-1 rounded-[12px] transition-transform duration-150 active:scale-95"
             >
               <span className="relative flex items-center justify-center w-11 h-7 rounded-full">
                 {active && (
@@ -53,25 +51,25 @@ export function MobileBottomNav({ mode, onModeChange }: MobileBottomNavProps) {
                         ? { duration: 0 }
                         : { type: 'spring', stiffness: 480, damping: 36 }
                     }
-                    style={{ backgroundColor: tab.softBg }}
-                    className="absolute inset-0 rounded-full"
+                    className="absolute inset-0 rounded-full bg-[#132238] shadow-[0_3px_10px_rgba(16,30,51,0.16)]"
                     aria-hidden="true"
                   />
                 )}
                 <Icon
-                  size={19}
+                  size={18}
                   weight={active ? 'fill' : 'regular'}
-                  style={{ color: active ? tab.accent : '#5C7696' }}
-                  className="relative z-10 transition-colors"
+                  className={`relative z-10 transition-colors duration-150 ${
+                    active ? 'text-[#7CC4FF]' : 'text-[#506A87]'
+                  }`}
+                  aria-hidden="true"
                 />
               </span>
               <span
-                className={`text-[10.5px] mt-0.5 leading-none transition-colors ${
-                  active ? 'font-bold' : 'font-medium text-[#5C7696]'
+                className={`text-[11px] mt-1 leading-none transition-colors duration-150 ${
+                  active ? 'font-bold text-[#101E33]' : 'font-medium text-[#506A87]'
                 }`}
-                style={active ? { color: tab.accent } : undefined}
               >
-                {tab.label}
+                {item.label}
               </span>
             </button>
           );

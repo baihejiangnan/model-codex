@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Atom, Sparkle } from '@phosphor-icons/react';
+import { Sparkle } from '@phosphor-icons/react';
 import { ELEMENT_BY_NUMBER } from '../data/elements118';
 import { ATLAS_MODELS } from '../data/ecosystemModels';
 import { GEMINI_MODELS, GOOGLE_SISTER_MODELS } from '../data/geminiModels';
@@ -39,7 +39,6 @@ export function CardGalleryView({
 
   const query = searchQuery.trim().toLowerCase();
 
-  // Spotlight 4 Gemini 4 Element Collector Cards
   const geminiCards: { spec: (typeof GEMINI_MODELS)[number]; card: FoilCardData }[] = useMemo(() => {
     return GEMINI_MODELS.map((gm) => {
       const el = ELEMENT_BY_NUMBER[gm.elementNumber];
@@ -98,7 +97,6 @@ export function CardGalleryView({
         return b.metrics.intelligence - a.metrics.intelligence;
       }
       if (sortBy === 'design') {
-        // Prioritize LMArena WebDev Arena ranks first, then Design Arena Website/Agentic, then unranked
         const weightA =
           ra?.designRank !== undefined
             ? (ra.designBoard === 'WebDev' ? 0 : ra.designBoard === 'DA网页' ? 100 : 200) + ra.designRank
@@ -120,35 +118,21 @@ export function CardGalleryView({
 
   return (
     <section className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-4 pb-24 space-y-6">
-      {/* SECTION 1: Gemini 4 Element Royal Spotlight Deck */}
-      <div>
-        <div className="glass-stage rounded-[10px] px-4 py-3 mb-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-[8px] overflow-hidden border-2 border-white shadow-[0_4px_14px_rgba(29,123,255,0.2)] shrink-0">
-              <img
-                src={`${import.meta.env.BASE_URL}winter-muse.jpg`}
-                alt="冬日苍青绯红典藏卡面"
-                className="w-full h-full object-cover object-[center_20%]"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-display text-[18px] sm:text-[20px] font-bold tracking-tight text-[#132238]">
-                  Gemini 4 元素典藏卡组
-                </h2>
-                <span className="font-mono-tech text-[10.5px] font-bold px-2 py-0.5 rounded-[4px] bg-[#E0282E] text-white">
-                  2026.12 EDITION
-                </span>
-              </div>
-              <p className="text-[12px] text-[#466080] mt-0.5">
-                移动鼠标体验 3D 烫银光晕倾角 · 点击任意卡牌打开玻尔轨道与 Thinking Level 检视器
-              </p>
-            </div>
+      {/* SECTION 1: Gemini 4 Element Spotlight Deck */}
+      <div className="space-y-4">
+        <div className="glass-stage rounded-[12px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-[20px] sm:text-[22px] font-bold tracking-[-0.025em] text-[#101E33]">
+              Gemini 4 元素典藏卡组
+            </h2>
+            <p className="text-[13px] text-[#3C5470] mt-0.5">
+              移动指针体验 3D 釉面光晕倾角，点击任意卡牌展开玻尔轨道与思考深度检视器
+            </p>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 font-mono-tech text-[11px] text-[#1D7BFF]">
-            <Sparkle size={14} weight="fill" className="text-[#E0282E]" />
-            <span>H(1) · C(6) · Ne(10) · Ar(18)</span>
+          <div className="hidden md:flex items-center gap-2 font-mono-tech text-[12px] font-semibold text-[#1356C8]">
+            <Sparkle size={14} weight="fill" className="text-[#D92329]" aria-hidden="true" />
+            <span>2026.12 典藏系列 · H(1) · C(6) · Ne(10) · Ar(18)</span>
           </div>
         </div>
 
@@ -165,41 +149,42 @@ export function CardGalleryView({
           ))}
         </div>
 
-        {/* Compact Google Gemini Sister Branches Strip (from pi DeepSeek Search 2026-12-01) */}
-        <div className="mt-4 glass-stage rounded-[10px] p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <div className="flex items-center gap-2">
-              <span className="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EAF4FF] text-[#1D7BFF] border border-[#CBE2FF]">
-                GOOGLE 同期分支 · 2026.12
-              </span>
-              <span className="text-[12px] font-semibold text-[#132238]">
-                Gemini 生态多模态、世界模型与开源权重线
-              </span>
+        {/* Google Sister Branches — Spacious 3-column layout so descriptions breathe without clipping */}
+        <div className="glass-stage rounded-[12px] p-4 sm:p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
+            <div>
+              <h3 className="font-display text-[16px] font-bold text-[#101E33]">
+                Google 同期生态分支
+              </h3>
+              <p className="text-[12.5px] text-[#3C5470] mt-0.5">
+                多模态生成、交互世界模型与开源权重线
+              </p>
             </div>
-            <span className="font-mono-tech text-[10.5px] text-[#5C7696]">
-              注：Gemini 3.1 Pro 已在应用端由 Neon 取代；Imagen 4 / Veo 3.1 预览已关停
+            <span className="text-[12px] text-[#506A87]">
+              Gemini 3.1 Pro 已在应用端由 Neon 取代；Imagen 4 与 Veo 3.1 预览已关停
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {GOOGLE_SISTER_MODELS.map((s) => (
               <div
                 key={s.id}
-                className="p-2.5 rounded-[7px] bg-white/88 border border-white shadow-2xs flex flex-col justify-between"
-                style={{ borderTopWidth: '2.5px', borderTopColor: s.accentHex }}
+                className="p-3.5 rounded-[9px] bg-white/95 border border-[#D4E5F9] flex flex-col justify-between gap-2"
+                style={{ borderLeftWidth: '3px', borderLeftColor: s.accentHex }}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-display text-[12.5px] font-bold text-[#132238] truncate">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-display text-[14.5px] font-bold text-[#101E33]">
                       {s.name}
                     </span>
+                    <span className="font-mono-tech text-[11.5px] text-[#506A87] shrink-0">
+                      {s.releaseDate}
+                    </span>
                   </div>
-                  <div className="font-mono-tech text-[9.5px] font-semibold mt-0.5" style={{ color: s.accentHex }}>
+                  <div className="text-[12px] font-semibold mt-0.5" style={{ color: s.accentHex }}>
                     {s.category}
                   </div>
-                  <p className="text-[11px] text-[#466080] mt-1 leading-snug">{s.summary}</p>
-                </div>
-                <div className="font-mono-tech text-[9.5px] text-[#748CA8] mt-1.5 pt-1 border-t border-[#EAF2FC]">
-                  {s.releaseDate}
+                  <p className="text-[12.5px] text-[#283F5C] mt-1.5 leading-relaxed">{s.summary}</p>
                 </div>
               </div>
             ))}
@@ -207,27 +192,30 @@ export function CardGalleryView({
         </div>
       </div>
 
-      {/* SECTION 2: Full Dec 2026 Frontier Model Deck */}
-      <div>
-        <div className="glass-stage rounded-[10px] px-4 py-3 mb-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <Atom size={17} weight="bold" className="text-[#1D7BFF]" />
-              <h2 className="font-display text-[17px] font-bold text-[#132238]">
+      {/* SECTION 2: Full Frontier Model Deck */}
+      <div className="space-y-4">
+        <div className="glass-stage rounded-[12px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-baseline gap-2.5">
+              <h2 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#101E33]">
                 2026 年 12 月全生态典藏卡库
               </h2>
-              <span className="font-mono-tech text-[11px] text-[#5C7696]">
-                ({filteredDeck.length} / {ATLAS_MODELS.length})
+              <span className="font-mono-tech text-[12.5px] font-semibold text-[#506A87]">
+                {filteredDeck.length} / {ATLAS_MODELS.length} 款
               </span>
             </div>
-            <p className="text-[10.5px] text-[#748CA8] mt-0.5 pl-[25px]">
+            <p className="text-[12px] text-[#506A87] mt-0.5">
               卡牌榜单名次仅为参考，存在刷分现象，请以实际使用体验为准。
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Lab Filter Pills */}
-            <div className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-[6px] bg-white/80 border border-white">
+            {/* Lab Filter Segmented Group */}
+            <div
+              className="inline-flex flex-wrap items-center gap-0.5 p-0.5 rounded-[7px] bg-[#EEF5FD] border border-[#D4E5F9]"
+              role="group"
+              aria-label="按模型阵营筛选"
+            >
               {[
                 { id: 'all', label: '全部' },
                 { id: 'google', label: 'Gemini 4' },
@@ -240,10 +228,10 @@ export function CardGalleryView({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilter(tab.id as DeckFilter)}
-                  className={`px-2.5 py-1 rounded-[4px] text-[11.5px] font-semibold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-[5px] text-[12px] font-semibold transition-colors duration-150 cursor-pointer ${
                     filter === tab.id
                       ? 'bg-[#1D7BFF] text-white shadow-2xs'
-                      : 'text-[#466080] hover:text-[#132238] hover:bg-white'
+                      : 'text-[#3C5470] hover:text-[#101E33] hover:bg-white/80'
                   }`}
                 >
                   {tab.label}
@@ -252,7 +240,11 @@ export function CardGalleryView({
             </div>
 
             {/* Sort Selector */}
-            <div className="inline-flex items-center gap-1 p-0.5 rounded-[6px] bg-white/80 border border-white">
+            <div
+              className="inline-flex items-center gap-0.5 p-0.5 rounded-[7px] bg-[#EEF5FD] border border-[#D4E5F9]"
+              role="group"
+              aria-label="卡库排序方式"
+            >
               {[
                 { id: 'aa', label: '按 AA 榜' },
                 { id: 'design', label: '按设计榜' },
@@ -264,10 +256,10 @@ export function CardGalleryView({
                   key={s.id}
                   type="button"
                   onClick={() => setSortBy(s.id as SortKey)}
-                  className={`px-2 py-1 rounded-[4px] text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-[5px] text-[12px] font-semibold transition-colors duration-150 cursor-pointer ${
                     sortBy === s.id
                       ? 'bg-[#132238] text-white'
-                      : 'text-[#5C7696] hover:text-[#132238]'
+                      : 'text-[#3C5470] hover:text-[#101E33]'
                   }`}
                 >
                   {s.label}
@@ -278,7 +270,7 @@ export function CardGalleryView({
         </div>
 
         {filteredDeck.length === 0 ? (
-          <div className="glass-stage rounded-[10px] py-14 text-center text-[13px] text-[#466080]">
+          <div className="glass-stage rounded-[12px] py-14 text-center text-[13.5px] text-[#3C5470]">
             没有匹配当前筛选条件的模型卡牌，试试清空搜索词或切换「全部」。
           </div>
         ) : (

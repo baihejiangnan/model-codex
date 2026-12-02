@@ -69,7 +69,9 @@ export const ATLAS_LABS: AtlasLabRow[] = [
   { id: 'mistral', name: 'Mistral AI', family: 'Large 4 / Devstral 2', periodTag: 'L11', origin: '1M 开源旗舰与欧洲合规' },
 ];
 
-export const ATLAS_MODELS: AtlasModel[] = [
+// 原始目录数据。注意：关联了周期表元素（linkedElementNumber）的 Gemini 条目，
+// 其 metrics 与价格会在下方 ATLAS_MODELS 中以 geminiModels.ts 为单一事实来源覆盖。
+const RAW_ATLAS_MODELS: AtlasModel[] = [
   // 1. Google DeepMind (Gemini 4 — verified via pi DeepSeek Search 2026-12-01)
   {
     id: 'gemini-h',
@@ -730,6 +732,20 @@ export const ATLAS_MODELS: AtlasModel[] = [
     compoundRole: '欧洲合规开源主力',
   },
 ];
+
+const GEMINI_BY_ELEMENT = new Map(GEMINI_MODELS.map((g) => [g.elementNumber, g]));
+
+/** 生态目录：Gemini 条目的通用指标与价格统一取自 geminiModels.ts（SSOT），避免不同入口分数不一致 */
+export const ATLAS_MODELS: AtlasModel[] = RAW_ATLAS_MODELS.map((m) => {
+  const g = m.linkedElementNumber != null ? GEMINI_BY_ELEMENT.get(m.linkedElementNumber) : undefined;
+  if (!g) return m;
+  return {
+    ...m,
+    metrics: { ...g.metrics },
+    inputPricePerM: g.inputPricePerM,
+    outputPricePerM: g.outputPricePerM,
+  };
+});
 
 export const ALL_COMPOUND_UNITS: CompoundUnit[] = [
   ...GEMINI_MODELS.map((g) => ({

@@ -170,7 +170,7 @@ export function MobileLeaderboardView({
               AA Intelligence Index v5.0.1 · 2026-11-23
             </span>
             <span className="font-mono-tech text-[10px] font-bold text-[#1D7BFF]">
-              Top {filteredAA.length}
+              {query ? `命中 ${filteredAA.length} 项` : `Top ${filteredAA.length}`}
             </span>
           </div>
         )}

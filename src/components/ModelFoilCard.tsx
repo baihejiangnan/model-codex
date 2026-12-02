@@ -9,6 +9,7 @@ import {
 } from 'motion/react';
 import { LockOpen, Palette, Plus, Trophy } from '@phosphor-icons/react';
 import type { CardRarity, ModelRankings } from '../types/periodic';
+import { formatPricePair } from '../utils/format';
 
 export interface FoilCardData {
   id: string;
@@ -46,7 +47,7 @@ interface ModelFoilCardProps {
 }
 
 const RARITY_STYLES: Record<CardRarity, { label: string; bg: string; text: string }> = {
-  APEX: { label: 'SSR · 旗舰', bg: '#E0282E', text: '#FFFFFF' },
+  APEX: { label: 'SSR · 旗舰', bg: '#D92329', text: '#FFFFFF' },
   AGENT: { label: 'SR · 代理', bg: '#1D7BFF', text: '#FFFFFF' },
   PRO: { label: 'SR · 高阶', bg: '#132238', text: '#FFFFFF' },
   SPEED: { label: 'R · 极速', bg: '#0284C7', text: '#FFFFFF' },
@@ -63,19 +64,18 @@ export function ModelFoilCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
-  // Smooth 3D pointer tilt outside React render loop (zero useState!)
   const mouseX = useMotionValue(0.5);
   const mouseY = useMotionValue(0.5);
 
   const smoothX = useSpring(mouseX, { stiffness: 220, damping: 24 });
   const smoothY = useSpring(mouseY, { stiffness: 220, damping: 24 });
 
-  const rotateY = useTransform(smoothX, [0, 1], [-7, 7]);
-  const rotateX = useTransform(smoothY, [0, 1], [7, -7]);
+  const rotateY = useTransform(smoothX, [0, 1], [-6, 6]);
+  const rotateX = useTransform(smoothY, [0, 1], [6, -6]);
   const glareX = useTransform(smoothX, [0, 1], [15, 85]);
   const glareY = useTransform(smoothY, [0, 1], [10, 85]);
 
-  const holoBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.68) 0%, rgba(124,196,255,0.22) 32%, transparent 66%)`;
+  const holoBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.62) 0%, rgba(124,196,255,0.18) 32%, transparent 66%)`;
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     if (reduceMotion || !cardRef.current) return;
@@ -104,7 +104,7 @@ export function ModelFoilCard({
         tabIndex={0}
         onClick={onSelect}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
             onSelect();
           }
@@ -112,85 +112,63 @@ export function ModelFoilCard({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={reduceMotion ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className={`group relative h-full rounded-[14px] p-[6px] foil-card-shell transition-shadow duration-200 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D7BFF] ${
-          selected ? 'ring-2 ring-[#1D7BFF] ring-offset-2 ring-offset-white/80' : ''
+        className={`group relative h-full rounded-[14px] p-[5px] foil-card-shell transition-[box-shadow,border-color] duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D7BFF] ${
+          selected ? 'ring-2 ring-[#1D7BFF] ring-offset-2 ring-offset-white/90' : ''
         }`}
       >
-        {/* Inner Ornamental Filigree Frame */}
+        {/* Inner Porcelain Frame */}
         <div
-          className="relative h-full rounded-[10px] border flex flex-col overflow-hidden bg-white/70"
+          className="relative h-full rounded-[10px] border flex flex-col overflow-hidden bg-white/85"
           style={{
             borderColor: `${data.accentHex}38`,
           }}
         >
-          {/* 4 Corner Diamond Filigree Accents */}
-          <span
-            className="pointer-events-none absolute top-1.5 left-1.5 w-1.5 h-1.5 rotate-45 z-20"
-            style={{ backgroundColor: data.accentHex }}
-            aria-hidden="true"
-          />
-          <span
-            className="pointer-events-none absolute top-1.5 right-1.5 w-1.5 h-1.5 rotate-45 z-20 bg-[#E0282E]"
-            aria-hidden="true"
-          />
-          <span
-            className="pointer-events-none absolute bottom-1.5 left-1.5 w-1.5 h-1.5 rotate-45 z-20 bg-[#1D7BFF]/60"
-            aria-hidden="true"
-          />
-          <span
-            className="pointer-events-none absolute bottom-1.5 right-1.5 w-1.5 h-1.5 rotate-45 z-20"
-            style={{ backgroundColor: data.accentHex }}
-            aria-hidden="true"
-          />
-
-          {/* UPPER ART CHAMBER (Luminous Winter Sky + Orbital Filigree + Monogram) */}
+          {/* UPPER ART CHAMBER */}
           <div
-            className={`relative overflow-hidden px-3.5 pt-3 pb-3.5 flex flex-col justify-between ${
-              featured ? 'min-h-[168px]' : 'min-h-[146px]'
+            className={`relative overflow-hidden px-3.5 pt-3 pb-3 flex flex-col justify-between ${
+              featured ? 'min-h-[164px]' : 'min-h-[146px]'
             }`}
             style={{
-              background: `linear-gradient(148deg, ${data.accentHex}1F 0%, rgba(255,255,255,0.88) 46%, rgba(235,245,255,0.92) 78%, rgba(255,240,242,0.75) 100%)`,
+              background: `linear-gradient(148deg, ${data.accentHex}1B 0%, rgba(255,255,255,0.92) 48%, rgba(240,247,255,0.94) 80%, rgba(255,244,245,0.78) 100%)`,
             }}
           >
-            {/* Subtle backlit spectral orb */}
+            {/* Soft backlit spectral orb */}
             <div
-              className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl opacity-40"
+              className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl opacity-32"
               style={{ backgroundColor: data.accentHex }}
               aria-hidden="true"
             />
 
-            {/* Engraved Celestial Orbital SVG Watermark */}
+            {/* Engraved Orbital SVG Watermark */}
             <svg
               viewBox="0 0 220 150"
-              className="pointer-events-none absolute inset-0 w-full h-full opacity-55"
+              className="pointer-events-none absolute inset-0 w-full h-full opacity-50"
               aria-hidden="true"
             >
-              <line x1="110" y1="0" x2="110" y2="150" stroke={data.accentHex} strokeOpacity="0.16" strokeWidth="0.7" strokeDasharray="2 3" />
-              <line x1="0" y1="75" x2="220" y2="75" stroke={data.accentHex} strokeOpacity="0.16" strokeWidth="0.7" strokeDasharray="2 3" />
+              <line x1="110" y1="0" x2="110" y2="150" stroke={data.accentHex} strokeOpacity="0.14" strokeWidth="0.7" strokeDasharray="2 3" />
+              <line x1="0" y1="75" x2="220" y2="75" stroke={data.accentHex} strokeOpacity="0.14" strokeWidth="0.7" strokeDasharray="2 3" />
               {Array.from({ length: shellCount }).map((_, i) => {
                 const r = 34 + i * 19;
                 return (
                   <circle
                     key={i}
                     cx="110"
-                    cy="78"
+                    cy="76"
                     r={r}
                     fill="none"
                     stroke={data.accentHex}
-                    strokeOpacity={0.28 - i * 0.05}
+                    strokeOpacity={0.26 - i * 0.05}
                     strokeWidth={i === 0 ? 1.15 : 0.8}
                   />
                 );
               })}
-              {/* Decorative orbiting crystal nodes */}
-              <circle cx="144" cy="78" r="2.8" fill={data.accentHex} />
-              <circle cx="72" cy="54" r="2.2" fill="#E0282E" fillOpacity="0.8" />
-              <circle cx="132" cy="36" r="2" fill="#1D7BFF" fillOpacity="0.75" />
+              <circle cx="144" cy="76" r="2.6" fill={data.accentHex} />
+              <circle cx="72" cy="54" r="2" fill="#D92329" fillOpacity="0.75" />
             </svg>
 
-            {/* Giant Ghost Symbol Watermark */}
+            {/* Ghost Symbol Watermark */}
             <span
-              className="pointer-events-none font-display font-bold text-[88px] leading-none absolute -bottom-4 left-2 select-none opacity-[0.06]"
+              className="pointer-events-none font-display font-bold text-[84px] leading-none absolute -bottom-4 left-2 select-none opacity-[0.05]"
               style={{ color: data.accentHex }}
               aria-hidden="true"
             >
@@ -199,24 +177,24 @@ export function ModelFoilCard({
 
             {/* Top Seal Bar: Atomic Tag (Left) + Rarity Crest (Right) */}
             <div className="relative z-10 flex items-center justify-between gap-2">
-              <span className="font-mono-tech text-[10.5px] font-bold px-2 py-0.5 rounded-[4px] bg-white/92 border border-white text-[#132238] shadow-2xs">
+              <span className="font-mono-tech text-[11px] font-bold text-[#101E33]">
                 {data.atomicTag}
               </span>
               <span
-                className="font-mono-tech text-[9.5px] font-bold px-2 py-0.5 rounded-[4px] tracking-wider shadow-2xs"
+                className="font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-[4px] tracking-wide"
                 style={{ backgroundColor: rarityStyle.bg, color: rarityStyle.text }}
               >
                 {rarityStyle.label}
               </span>
             </div>
 
-            {/* Centerpiece Crystal Emblem + Right-Edge Vertical Calligraphic Seal */}
-            <div className="relative z-10 flex items-center justify-center my-auto py-2">
+            {/* Centerpiece Crystal Emblem + Vertical Calligraphic Seal */}
+            <div className="relative z-10 flex items-center justify-center my-auto py-1.5">
               <div
-                className="relative w-16 h-16 rounded-full bg-white/95 border-2 flex flex-col items-center justify-center shadow-[0_8px_24px_rgba(19,34,56,0.12)] group-hover:scale-105 transition-transform duration-200"
+                className="relative w-16 h-16 rounded-full bg-white border-2 flex flex-col items-center justify-center group-hover:scale-105 transition-transform duration-200 ease-out"
                 style={{
                   borderColor: data.accentHex,
-                  boxShadow: `0 0 0 4px rgba(255,255,255,0.72), 0 8px 22px ${data.accentHex}33`,
+                  boxShadow: `0 0 0 4px rgba(255,255,255,0.8), 0 8px 20px ${data.accentHex}2C`,
                 }}
               >
                 <span
@@ -226,47 +204,32 @@ export function ModelFoilCard({
                   {data.symbol}
                 </span>
                 {(data.rankings?.aaScore ?? data.aaIndex) !== undefined && (
-                  <span className="font-mono-tech text-[8.5px] font-bold text-[#466080] mt-0.5">
+                  <span className="font-mono-tech text-[9.5px] font-bold text-[#3C5470] mt-0.5">
                     AA {data.rankings?.aaScore ?? data.aaIndex}
                   </span>
                 )}
               </div>
 
-              {/* Single-Column Anime Art-Book Vertical Calligraphic Seal on Right Edge */}
               <span
-                className="vertical-seal whitespace-nowrap absolute right-0.5 top-1/2 -translate-y-1/2 text-[9.5px] leading-none font-bold px-1.5 py-2 rounded-[4px] bg-white/84 border border-white text-[#132238] shadow-2xs"
+                className="vertical-seal whitespace-nowrap absolute right-0 top-1/2 -translate-y-1/2 text-[10.5px] leading-none font-bold px-1.5 py-2 rounded-[4px] bg-white/90 border border-[#DCEBFC] text-[#101E33]"
                 aria-hidden="true"
               >
                 {sealStamp}
               </span>
             </div>
 
-            {/* Dual Leaderboard Rank Medallions (AA Intelligence + Design/WebDev Arena) */}
+            {/* Clean Typographic Rank Line */}
             {(data.rankings?.aaRank !== undefined || data.rankings?.designRank !== undefined) && (
-              <div className="relative z-10 flex items-center justify-center gap-1.5 pt-0.5 flex-wrap">
+              <div className="relative z-10 flex items-center justify-center gap-3 pt-0.5 font-mono-tech text-[11px] font-bold">
                 {data.rankings?.aaRank !== undefined && (
-                  <span
-                    className={`inline-flex items-center gap-1 font-mono-tech text-[9.5px] font-bold px-1.5 py-0.5 rounded-[4px] border shadow-2xs whitespace-nowrap ${
-                      data.rankings.aaRank === 1
-                        ? 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]'
-                        : data.rankings.aaRank <= 3
-                          ? 'bg-[#EAF4FF] text-[#1D7BFF] border-[#9AC4F5]'
-                          : 'bg-white/90 text-[#132238] border-white'
-                    }`}
-                  >
-                    <Trophy size={9.5} weight="fill" />
+                  <span className="inline-flex items-center gap-1 text-[#1356C8]">
+                    <Trophy size={11} weight="fill" aria-hidden="true" />
                     <span>AA #{data.rankings.aaRank}</span>
                   </span>
                 )}
                 {data.rankings?.designRank !== undefined && (
-                  <span
-                    className={`inline-flex items-center gap-1 font-mono-tech text-[9.5px] font-bold px-1.5 py-0.5 rounded-[4px] border shadow-2xs whitespace-nowrap ${
-                      data.rankings.designRank <= 5
-                        ? 'bg-[#FFF1F2] text-[#E0282E] border-[#FDA4AF]'
-                        : 'bg-white/90 text-[#466080] border-white'
-                    }`}
-                  >
-                    <Palette size={9.5} weight="fill" />
+                  <span className="inline-flex items-center gap-1 text-[#D92329]">
+                    <Palette size={11} weight="fill" aria-hidden="true" />
                     <span>
                       {data.rankings.designBoard === 'WebDev' ? '设计' : data.rankings.designBoard} #
                       {data.rankings.designRank}
@@ -283,58 +246,55 @@ export function ModelFoilCard({
             />
           </div>
 
-          {/* CENTER ORNAMENTAL CRYSTAL DIVIDER */}
-          <div className="relative px-3 py-1 bg-white/95 border-y border-[#DCEBFC] flex items-center justify-between gap-2 text-[10px] font-mono-tech text-[#466080]">
-            <span className="font-semibold text-[#132238]">{data.contextWindow} CTX</span>
-            <span style={{ color: data.accentHex }} aria-hidden="true">
-              ✦
-            </span>
+          {/* CENTER SPEC STRIP */}
+          <div className="relative px-3.5 py-1.5 bg-white border-y border-[#DCEBFC] flex items-center justify-between gap-2 text-[11px] font-mono-tech text-[#3C5470]">
+            <span className="font-semibold text-[#101E33]">{data.contextWindow} 上下文</span>
             <span>{data.wavelength ? `λ ${data.wavelength}` : data.releaseWindow}</span>
           </div>
 
-          {/* LOWER FROSTED PEARL DATA PLATE */}
-          <div className="flex-1 p-3.5 bg-gradient-to-b from-white/92 to-[#F6FAFF]/95 flex flex-col justify-between gap-2.5">
+          {/* LOWER FROSTED DATA PLATE */}
+          <div className="flex-1 p-3.5 bg-gradient-to-b from-white to-[#F7FAFF] flex flex-col justify-between gap-3">
             <div>
-              <div className="flex items-start justify-between gap-1.5">
-                <div className="min-w-0">
-                  <h3 className="font-display text-[15px] font-bold text-[#132238] leading-snug truncate">
-                    {data.name}
-                  </h3>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-[11px] font-medium text-[#5C7696] truncate">
-                      {data.lab}
-                    </span>
-                    {data.openWeight && (
-                      <span className="inline-flex items-center gap-0.5 font-mono-tech text-[9.5px] px-1.5 py-0 rounded bg-[#EAF4FF] text-[#1D7BFF] font-semibold">
-                        <LockOpen size={9.5} weight="bold" />
-                        开源
-                      </span>
-                    )}
-                  </div>
-                </div>
+              <h3 className="font-display text-[16px] font-bold text-[#101E33] leading-snug truncate">
+                {data.name}
+              </h3>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="text-[12px] font-medium text-[#506A87] truncate">
+                  {data.lab}
+                </span>
+                {data.openWeight && (
+                  <span className="inline-flex items-center gap-0.5 text-[11px] text-[#1356C8] font-semibold">
+                    <LockOpen size={11} weight="bold" aria-hidden="true" />
+                    开源
+                  </span>
+                )}
               </div>
 
-              <p className="text-[11.5px] text-[#354E6E] mt-1.5 leading-relaxed line-clamp-2">
+              <p
+                className={`text-[12.5px] text-[#283F5C] mt-2 leading-relaxed ${
+                  featured ? 'line-clamp-3' : 'line-clamp-2'
+                }`}
+              >
                 {data.tagline}
               </p>
             </div>
 
-            {/* 3 Crisp Micro-Metric Bars */}
-            <div className="space-y-1.5 pt-1 border-t border-[#E6F0FC]">
+            {/* 3 Crisp Metric Bars */}
+            <div className="space-y-1.5 pt-2 border-t border-[#E6F0FC]">
               {[
                 { label: '推理', val: data.metrics.intelligence, color: data.accentHex },
                 { label: '速度', val: data.metrics.speed, color: '#1D7BFF' },
-                { label: '性价比', val: data.metrics.value, color: '#E0282E' },
+                { label: '性价比', val: data.metrics.value, color: '#D92329' },
               ].map((m) => (
-                <div key={m.label} className="flex items-center gap-2 text-[10.5px]">
-                  <span className="w-9 text-[#5C7696] shrink-0">{m.label}</span>
+                <div key={m.label} className="flex items-center gap-2 text-[11.5px]">
+                  <span className="w-10 text-[#506A87] shrink-0">{m.label}</span>
                   <div className="flex-1 h-[4px] rounded-full bg-[#E3EEFA] overflow-hidden">
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${m.val}%`, backgroundColor: m.color }}
                     />
                   </div>
-                  <span className="font-mono-tech w-6 text-right font-bold text-[#132238]">
+                  <span className="font-mono-tech w-6 text-right font-bold text-[#101E33]">
                     {m.val}
                   </span>
                 </div>
@@ -342,12 +302,10 @@ export function ModelFoilCard({
             </div>
 
             {/* Card Footer: Price + Add to Compound */}
-            <div className="pt-2 border-t border-[#E6F0FC] flex items-center justify-between gap-2">
-              <div className="font-mono-tech text-[11px] font-bold text-[#132238]">
-                {data.inputPricePerM !== null && data.outputPricePerM !== null
-                  ? `$${data.inputPricePerM} / $${data.outputPricePerM}`
-                  : '开源自托管'}
-                <span className="text-[9.5px] font-normal text-[#5C7696]"> /M</span>
+            <div className="pt-2.5 border-t border-[#E6F0FC] flex items-center justify-between gap-2">
+              <div className="font-mono-tech text-[12px] font-bold text-[#101E33]">
+                {formatPricePair(data.inputPricePerM, data.outputPricePerM, { compact: true, fallback: '开源自托管' })}
+                <span className="text-[10.5px] font-normal text-[#506A87]"> / 1M</span>
               </div>
 
               <button
@@ -356,9 +314,9 @@ export function ModelFoilCard({
                   e.stopPropagation();
                   onAddCompound();
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] bg-[#132238] hover:bg-[#1D7BFF] text-white text-[11px] font-semibold transition-colors active:translate-y-[1px] cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[#132238] hover:bg-[#1D7BFF] text-white text-[11.5px] font-semibold transition-[background-color,transform] duration-150 active:translate-y-[1px] cursor-pointer"
               >
-                <Plus size={11} weight="bold" />
+                <Plus size={11.5} weight="bold" aria-hidden="true" />
                 <span>合成</span>
               </button>
             </div>

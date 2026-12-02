@@ -6,41 +6,37 @@ interface WinterAtmosphereProps {
   veil: VeilPreset;
 }
 
+/* Restraint: 8 subtle snow-light bokeh motes instead of busy particle noise */
 const SNOW_MOTES = [
-  { x: '7%', y: '18%', size: 5, dur: '9s', delay: '0s', tint: 'rgba(255,255,255,0.92)' },
-  { x: '15%', y: '34%', size: 3.5, dur: '11s', delay: '-2s', tint: 'rgba(124,196,255,0.85)' },
-  { x: '23%', y: '14%', size: 6, dur: '13s', delay: '-4s', tint: 'rgba(255,255,255,0.88)' },
-  { x: '31%', y: '72%', size: 4, dur: '10s', delay: '-1s', tint: 'rgba(255,255,255,0.85)' },
-  { x: '38%', y: '24%', size: 3, dur: '12s', delay: '-5s', tint: 'rgba(96,178,255,0.8)' },
-  { x: '46%', y: '82%', size: 5.5, dur: '14s', delay: '-3s', tint: 'rgba(255,255,255,0.82)' },
-  { x: '54%', y: '16%', size: 4.5, dur: '10.5s', delay: '-6s', tint: 'rgba(255,255,255,0.9)' },
-  { x: '63%', y: '68%', size: 3.5, dur: '11.5s', delay: '-2.5s', tint: 'rgba(240,62,71,0.35)' },
-  { x: '71%', y: '28%', size: 5, dur: '9.5s', delay: '-4.5s', tint: 'rgba(255,255,255,0.92)' },
-  { x: '79%', y: '14%', size: 4, dur: '12.5s', delay: '-1.5s', tint: 'rgba(96,178,255,0.85)' },
-  { x: '86%', y: '44%', size: 6, dur: '13.5s', delay: '-3.5s', tint: 'rgba(255,255,255,0.88)' },
-  { x: '92%', y: '22%', size: 3.5, dur: '10s', delay: '-7s', tint: 'rgba(255,255,255,0.85)' },
-  { x: '11%', y: '78%', size: 4.5, dur: '11s', delay: '-5.5s', tint: 'rgba(124,196,255,0.75)' },
-  { x: '89%', y: '76%', size: 4, dur: '12s', delay: '-2s', tint: 'rgba(240,62,71,0.32)' },
+  { x: '8%', y: '18%', size: 5, dur: '10s', delay: '0s', tint: 'rgba(255,255,255,0.88)' },
+  { x: '22%', y: '14%', size: 5.5, dur: '13s', delay: '-4s', tint: 'rgba(255,255,255,0.84)' },
+  { x: '36%', y: '76%', size: 4, dur: '11s', delay: '-1.5s', tint: 'rgba(124,196,255,0.75)' },
+  { x: '54%', y: '16%', size: 4.5, dur: '11.5s', delay: '-5s', tint: 'rgba(255,255,255,0.86)' },
+  { x: '68%', y: '72%', size: 3.5, dur: '12s', delay: '-2.5s', tint: 'rgba(217,35,41,0.28)' },
+  { x: '79%', y: '20%', size: 4.5, dur: '12.5s', delay: '-1.5s', tint: 'rgba(96,178,255,0.78)' },
+  { x: '88%', y: '48%', size: 5.5, dur: '14s', delay: '-3.5s', tint: 'rgba(255,255,255,0.85)' },
+  { x: '13%', y: '78%', size: 4, dur: '11s', delay: '-5.5s', tint: 'rgba(124,196,255,0.68)' },
 ];
 
-const VEIL_STYLES: Record<VeilPreset, { imgOpacity: string; imgBlur: string; scrim: string }> = {
+/* Scale >= 1.12 & object-top-biased framing cleanly crops out the corner artwork stamp while preserving the sunlit cerulean/crimson atmosphere */
+const VEIL_STYLES: Record<VeilPreset, { imgOpacity: string; imgFilter: string; scrim: string }> = {
   clear: {
-    imgOpacity: 'opacity-90',
-    imgBlur: 'blur-[1px] scale-[1.01]',
+    imgOpacity: 'opacity-85',
+    imgFilter: 'blur-[1.5px] scale-[1.12]',
     scrim:
-      'linear-gradient(180deg, rgba(240,248,255,0.38) 0%, rgba(244,250,255,0.28) 48%, rgba(235,244,255,0.44) 100%)',
+      'linear-gradient(180deg, rgba(242,248,255,0.48) 0%, rgba(246,250,255,0.38) 48%, rgba(238,245,255,0.56) 100%)',
   },
   mist: {
-    imgOpacity: 'opacity-85',
-    imgBlur: 'blur-[2.5px] scale-[1.02]',
+    imgOpacity: 'opacity-65',
+    imgFilter: 'blur-[5px] scale-[1.14]',
     scrim:
-      'linear-gradient(180deg, rgba(242,249,255,0.52) 0%, rgba(245,250,255,0.44) 48%, rgba(238,246,255,0.58) 100%)',
+      'linear-gradient(180deg, rgba(244,249,255,0.68) 0%, rgba(247,251,255,0.64) 50%, rgba(240,247,255,0.74) 100%)',
   },
   frost: {
-    imgOpacity: 'opacity-45',
-    imgBlur: 'blur-[10px] scale-[1.06]',
+    imgOpacity: 'opacity-30',
+    imgFilter: 'blur-[14px] scale-[1.16]',
     scrim:
-      'linear-gradient(180deg, rgba(246,250,255,0.86) 0%, rgba(245,249,255,0.84) 55%, rgba(240,247,255,0.90) 100%)',
+      'linear-gradient(180deg, rgba(247,250,255,0.90) 0%, rgba(247,250,255,0.88) 55%, rgba(243,248,255,0.93) 100%)',
   },
 };
 
@@ -49,32 +45,32 @@ export function WinterAtmosphere({ veil }: WinterAtmosphereProps) {
 
   return (
     <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
-      {/* Reference anime winter artwork gently veiled behind frosted glass */}
+      {/* Winter anime artwork gently veiled behind porcelain mist */}
       <img
         src={`${import.meta.env.BASE_URL}winter-muse.jpg`}
         alt=""
-        className={`w-full h-full object-cover object-[center_20%] transition-all duration-500 ${cfg.imgOpacity} ${cfg.imgBlur}`}
+        className={`w-full h-full object-cover object-[center_14%] transition-[opacity,filter,transform] duration-500 ease-out ${cfg.imgOpacity} ${cfg.imgFilter}`}
       />
 
-      {/* Luminous snow-mist scrim to maintain crisp legibility */}
+      {/* Luminous porcelain snow-mist scrim for high-contrast figure-ground separation */}
       <div
-        className="absolute inset-0 transition-all duration-500"
+        className="absolute inset-0 transition-[background] duration-500 ease-out"
         style={{ background: cfg.scrim }}
       />
 
-      {/* Sunlit morning overexposure flare (top-left cerulean bloom + bottom-right crimson silk warmth) */}
+      {/* Sunlit morning overexposure flare (top-left cerulean bloom + bottom-right camellia warmth) */}
       <div
         className="absolute -top-24 -left-24 w-[52vw] h-[52vw] max-w-[760px] max-h-[760px] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(255,255,255,0.88) 0%, rgba(124,196,255,0.28) 42%, rgba(29,123,255,0) 72%)',
+            'radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(124,196,255,0.22) 44%, rgba(29,123,255,0) 72%)',
         }}
       />
       <div
         className="absolute -bottom-32 -right-24 w-[46vw] h-[46vw] max-w-[680px] max-h-[680px] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(224,40,46,0.14) 0%, rgba(240,62,71,0.05) 45%, rgba(224,40,46,0) 74%)',
+            'radial-gradient(circle, rgba(217,35,41,0.10) 0%, rgba(240,62,71,0.04) 45%, rgba(217,35,41,0) 74%)',
         }}
       />
 
@@ -90,7 +86,7 @@ export function WinterAtmosphere({ veil }: WinterAtmosphereProps) {
               width: `${m.size}px`,
               height: `${m.size}px`,
               backgroundColor: m.tint,
-              boxShadow: `0 0 ${m.size * 2.4}px ${m.tint}`,
+              boxShadow: `0 0 ${m.size * 2.2}px ${m.tint}`,
               '--mote-dur': m.dur,
               '--mote-delay': m.delay,
             } as CSSProperties

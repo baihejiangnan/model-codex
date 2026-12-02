@@ -8,6 +8,7 @@ import {
   SPECULATIVE_BY_NUMBER,
 } from '../data/geminiModels';
 import type { ChemicalElement, HeatmapLens } from '../types/periodic';
+import { formatPricePair } from '../utils/format';
 
 interface PeriodicTableViewProps {
   lens: HeatmapLens;
@@ -140,7 +141,7 @@ export function PeriodicTableView({
     const unitId = getCompoundUnitIdForElement(el.number);
 
     let tileClasses =
-      'group relative flex flex-col justify-between text-left rounded-[6px] transition-all duration-150 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D7BFF] min-h-[58px] lg:min-h-[64px] p-1.5 ';
+      'group relative flex flex-col justify-between text-left rounded-[7px] transition-[transform,box-shadow,border-color,background-color,opacity] duration-150 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D7BFF] min-h-[60px] lg:min-h-[64px] p-1.5 ';
 
     if (gm) {
       tileClasses +=
@@ -152,7 +153,7 @@ export function PeriodicTableView({
     }
 
     if (selected) {
-      tileClasses += 'ring-2 ring-[#1D7BFF] ring-offset-1 ring-offset-white/80 z-20 ';
+      tileClasses += 'ring-2 ring-[#1D7BFF] ring-offset-1 ring-offset-white/90 z-20 ';
     }
     if (dimmed) {
       tileClasses += 'opacity-20 grayscale ';
@@ -165,7 +166,8 @@ export function PeriodicTableView({
         tabIndex={0}
         onClick={() => onSelectElement(el.number)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          // 仅响应容器自身的按键，避免截走内层「加入合成台」按钮的原生激活
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
             onSelectElement(el.number);
           }
@@ -177,18 +179,18 @@ export function PeriodicTableView({
           gridRow: gridRowOverride ?? el.row,
           ...(gm
             ? {
-                boxShadow: `inset 0 1px 0 rgba(255,255,255,1), 0 5px 16px ${gm.spectralHex}26`,
+                boxShadow: `inset 0 1px 0 rgba(255,255,255,1), 0 5px 16px ${gm.spectralHex}24`,
               }
             : {}),
         }}
         className={tileClasses}
         aria-label={`${el.number} 号元素 ${el.zhName} ${el.name}${gm ? `，已发布 ${gm.modelName}` : sp ? `，推演槽位 ${sp.hypothesisTitle}` : ''}`}
       >
-        {/* Released Gemini 4 miniature double-framed foil trim + spectral crystal bar */}
+        {/* Released Gemini 4 miniature double-framed crystal trim */}
         {gm && (
           <>
             <span
-              className="pointer-events-none absolute inset-[2px] rounded-[4px] border"
+              className="pointer-events-none absolute inset-[2px] rounded-[5px] border"
               style={{ borderColor: `${gm.spectralHex}36` }}
               aria-hidden="true"
             />
@@ -196,30 +198,25 @@ export function PeriodicTableView({
               className="absolute left-0 top-1.5 bottom-1.5 w-[3.5px] rounded-r-full"
               style={{
                 backgroundColor: gm.spectralHex,
-                boxShadow: `0 0 10px ${gm.spectralHex}99`,
+                boxShadow: `0 0 8px ${gm.spectralHex}80`,
               }}
               aria-hidden="true"
             />
             <span
-              className="pointer-events-none absolute inset-0 rounded-[6px] opacity-[0.11]"
+              className="pointer-events-none absolute inset-0 rounded-[7px] opacity-[0.10]"
               style={{
                 background: `linear-gradient(135deg, ${gm.spectralHex} 0%, transparent 64%)`,
               }}
               aria-hidden="true"
             />
-            <span
-              className="pointer-events-none absolute bottom-1 right-1 w-1 h-1 rotate-45"
-              style={{ backgroundColor: gm.spectralHex }}
-              aria-hidden="true"
-            />
           </>
         )}
 
-        {/* Top Row: Atomic Number + Quick Add / Speculative Gem */}
+        {/* Top Row: Atomic Number + Quick Add / Speculative Marker */}
         <div className="relative z-10 flex items-start justify-between gap-0.5 pl-0.5">
           <span
-            className={`font-mono-tech text-[9.5px] leading-none font-semibold ${
-              gm ? 'text-[#132238]' : sp ? 'text-[#1D7BFF]' : 'text-[#5C7696]'
+            className={`font-mono-tech text-[10px] leading-none font-semibold ${
+              gm ? 'text-[#101E33]' : sp ? 'text-[#1356C8]' : 'text-[#4B6584]'
             }`}
           >
             {el.number}
@@ -234,13 +231,13 @@ export function PeriodicTableView({
               }}
               title={`将 ${gm.modelName} 加入分子合成台`}
               aria-label={`将 ${gm.modelName} 加入分子合成台`}
-              className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity -mt-0.5 -mr-0.5 w-4 h-4 rounded-[4px] bg-[#1D7BFF] text-white flex items-center justify-center hover:bg-[#E0282E] cursor-pointer shadow-xs"
+              className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-[opacity,background-color] duration-150 -mt-0.5 -mr-0.5 w-4 h-4 rounded-[4px] bg-[#1D7BFF] text-white flex items-center justify-center hover:bg-[#D92329] cursor-pointer shadow-xs"
             >
               <Plus size={10} weight="bold" />
             </button>
           ) : sp ? (
             <span
-              className="w-1.5 h-1.5 rounded-full bg-gradient-to-br from-[#1D7BFF] to-[#E0282E] mt-0.5"
+              className="w-1.5 h-1.5 rounded-full bg-gradient-to-br from-[#1D7BFF] to-[#D92329] mt-0.5"
               title="社区推演槽位"
               aria-hidden="true"
             />
@@ -252,10 +249,10 @@ export function PeriodicTableView({
           <div
             className={`font-display leading-none tracking-tight ${
               gm
-                ? 'text-[17px] lg:text-[19px] font-bold text-[#132238]'
+                ? 'text-[18px] lg:text-[20px] font-bold text-[#101E33]'
                 : sp
-                  ? 'text-[14px] lg:text-[15px] font-bold text-[#1F3A5F]'
-                  : 'text-[13px] lg:text-[14px] font-semibold text-[#2A4261]'
+                  ? 'text-[14.5px] lg:text-[15.5px] font-bold text-[#153154]'
+                  : 'text-[13.5px] lg:text-[14.5px] font-semibold text-[#1E3450]'
             }`}
           >
             {el.symbol}
@@ -263,20 +260,20 @@ export function PeriodicTableView({
           <div
             className={`mt-0.5 truncate leading-tight ${
               gm
-                ? 'text-[9.5px] font-semibold text-[#334E70]'
-                : 'text-[9px] font-medium text-[#5C7696]'
+                ? 'text-[10px] font-semibold text-[#2C4666]'
+                : 'text-[9.5px] font-medium text-[#466180]'
             }`}
           >
             {el.zhName}
           </div>
         </div>
 
-        {/* Orthogonal Heatmap Gauge (Bottom 3px track ONLY) */}
+        {/* Orthogonal Heatmap Gauge (Bottom 3px track) */}
         {lens !== 'default' && (
           <div className="relative z-10 mt-1 h-[3px] w-full rounded-full bg-[#DCE9F8] overflow-hidden">
             {lensValue !== null && (
               <div
-                className="h-full rounded-full transition-all duration-300"
+                className="h-full rounded-full transition-[width] duration-300 ease-out"
                 style={{
                   width: `${lensValue}%`,
                   backgroundColor: gm ? gm.spectralHex : '#1D7BFF',
@@ -291,9 +288,9 @@ export function PeriodicTableView({
 
   return (
     <section className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-3 pb-16">
-      {/* Mobile-only quick region jump */}
+      {/* Narrow-desktop/tablet quick region jump */}
       <div className="flex lg:hidden items-center justify-between gap-2 mb-2.5 px-1">
-        <span className="text-[11px] font-semibold text-[#132238]">
+        <span className="text-[12px] font-semibold text-[#101E33]">
           左右滑动浏览 18 列完整周期表
         </span>
         <div className="inline-flex items-center gap-1">
@@ -306,7 +303,7 @@ export function PeriodicTableView({
               key={reg.label}
               type="button"
               onClick={() => scrollToRegion(reg.pos)}
-              className="px-2 py-1 rounded-[5px] bg-white/85 border border-white text-[10.5px] font-semibold text-[#132238] shadow-2xs"
+              className="px-2.5 py-1 rounded-[6px] bg-white/92 border border-[#D4E5F9] text-[11.5px] font-semibold text-[#101E33] shadow-2xs cursor-pointer"
             >
               {reg.label}
             </button>
@@ -329,10 +326,10 @@ export function PeriodicTableView({
               return (
                 <div
                   key={groupNum}
-                  className={`font-mono-tech text-center text-[10px] ${
+                  className={`font-mono-tech text-center text-[11px] ${
                     isGeminiGroup
-                      ? 'text-[#1D7BFF] font-bold'
-                      : 'text-[#5C7696]/85 font-medium'
+                      ? 'text-[#1356C8] font-bold'
+                      : 'text-[#4B6584] font-medium'
                   }`}
                 >
                   {groupNum}
@@ -347,19 +344,19 @@ export function PeriodicTableView({
               className="grid gap-1"
               style={{
                 gridTemplateColumns: 'repeat(18, minmax(0, 1fr))',
-                gridTemplateRows: 'repeat(7, minmax(60px, auto))',
+                gridTemplateRows: 'repeat(7, minmax(62px, auto))',
               }}
             >
-              {/* Central Frosted Ice-Glass Key-Visual Telemetry Stage (cols 3..12, rows 1..3) */}
+              {/* Central Specimen Telemetry Stage (cols 3..12, rows 1..3) */}
               <div
                 style={{ gridColumn: '3 / 13', gridRow: '1 / 4' }}
-                className="glass-stage rounded-[10px] px-3.5 py-2.5 lg:px-4.5 lg:py-3 flex flex-col justify-between overflow-hidden"
+                className="glass-stage rounded-[12px] px-4 py-3 lg:px-5 lg:py-3.5 flex flex-col justify-between overflow-hidden"
               >
-                {/* Top Strip: Released Gemini 4 Quick-Select + Local Lens Switcher & G-Resonance */}
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#BBD6F5]/45 overflow-hidden">
-                  <div className="flex items-center gap-1 flex-nowrap min-w-0">
-                    <span className="hidden xl:inline font-mono-tech text-[9.5px] font-bold text-[#1D7BFF] mr-0.5 shrink-0">
-                      GEMINI 4
+                {/* Top Control Bar: Released Gemini 4 Quick-Select + Optical Lens + Constellation */}
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#C6DCF7]/70 overflow-hidden">
+                  <div className="flex items-center gap-1.5 flex-nowrap min-w-0">
+                    <span className="hidden xl:inline text-[11.5px] font-bold text-[#1356C8] mr-0.5 shrink-0">
+                      Gemini 4
                     </span>
                     {GEMINI_MODELS.map((gm) => {
                       const el = ELEMENTS_118.find((e) => e.number === gm.elementNumber)!;
@@ -370,10 +367,10 @@ export function PeriodicTableView({
                           type="button"
                           onClick={() => onSelectElement(gm.elementNumber)}
                           onMouseEnter={() => setHoveredNumber(gm.elementNumber)}
-                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] text-[10.5px] font-semibold border transition-colors cursor-pointer shrink-0 ${
+                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[12px] font-semibold border transition-[background-color,border-color,color] duration-150 cursor-pointer shrink-0 ${
                             isSel
                               ? 'bg-[#132238] text-white border-[#132238] shadow-xs'
-                              : 'bg-white/88 text-[#132238] border-white hover:border-[#1D7BFF]/60 hover:bg-white'
+                              : 'bg-white/95 text-[#101E33] border-[#D4E5F9] hover:border-[#1D7BFF] hover:bg-white'
                           }`}
                         >
                           <span
@@ -381,7 +378,7 @@ export function PeriodicTableView({
                             style={{ backgroundColor: gm.spectralHex }}
                           />
                           <span className="font-display font-bold">{el.symbol}</span>
-                          <span className={`hidden 2xl:inline ${isSel ? 'text-white/85' : 'text-[#466080]'}`}>
+                          <span className={`hidden 2xl:inline ${isSel ? 'text-white/85' : 'text-[#3C5470]'}`}>
                             {el.name}
                           </span>
                         </button>
@@ -389,10 +386,10 @@ export function PeriodicTableView({
                     })}
                   </div>
 
-                  {/* Mode-specific controls live cleanly inside Periodic Table (never bloat or jitter TopBar) */}
+                  {/* Local Optical Lens & G-Resonance */}
                   <div className="flex items-center gap-1.5 shrink-0">
                     <div
-                      className="inline-flex items-center gap-0.5 p-0.5 rounded-[5px] bg-white/80 border border-white"
+                      className="inline-flex items-center gap-0.5 p-0.5 rounded-[7px] bg-[#EEF5FD] border border-[#D4E5F9]"
                       role="group"
                       aria-label="周期表光谱透镜"
                     >
@@ -403,10 +400,10 @@ export function PeriodicTableView({
                             key={opt.id}
                             type="button"
                             onClick={() => onLensChange(opt.id)}
-                            className={`px-1.5 py-0.5 rounded-[3.5px] text-[10.5px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                            className={`px-2 py-0.5 rounded-[5px] text-[11.5px] font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                               active
                                 ? 'bg-[#132238] text-white'
-                                : 'text-[#466080] hover:text-[#132238]'
+                                : 'text-[#3C5470] hover:text-[#101E33]'
                             }`}
                           >
                             {opt.label}
@@ -419,21 +416,22 @@ export function PeriodicTableView({
                       type="button"
                       onClick={onToggleConstellation}
                       title="按 G 触发 Gemini 4 元素坐标连线脉冲"
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[5px] text-[10.5px] font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11.5px] font-semibold border transition-[background-color,border-color,color] duration-150 whitespace-nowrap cursor-pointer ${
                         constellationActive
-                          ? 'bg-[#E0282E] text-white border-[#E0282E]'
-                          : 'bg-white/88 text-[#132238] border-white hover:border-[#1D7BFF]/50'
+                          ? 'bg-[#D92329] text-white border-[#D92329]'
+                          : 'bg-white/95 text-[#101E33] border-[#D4E5F9] hover:border-[#1D7BFF]'
                       }`}
                     >
                       <Sparkle
-                        size={11}
+                        size={12}
                         weight={constellationActive ? 'fill' : 'bold'}
-                        className={constellationActive ? 'text-white' : 'text-[#E0282E]'}
+                        className={constellationActive ? 'text-white' : 'text-[#D92329]'}
+                        aria-hidden="true"
                       />
                       <span>共振</span>
                       <kbd
-                        className={`font-mono-tech text-[9px] px-1 rounded ${
-                          constellationActive ? 'bg-white/20 text-white' : 'bg-[#EAF3FF] text-[#1D7BFF]'
+                        className={`font-mono-tech text-[10px] px-1 rounded ${
+                          constellationActive ? 'bg-white/20 text-white' : 'bg-[#EAF3FF] text-[#1356C8]'
                         }`}
                       >
                         G
@@ -442,52 +440,48 @@ export function PeriodicTableView({
                   </div>
                 </div>
 
-                {/* Middle: Ornate Mini Foil Card Specimen + Copy + Art Medallion */}
-                <div className="flex items-center justify-between gap-3.5 my-auto py-1">
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                    {/* Sculpted Miniature Foil Specimen Card (Double-Framed Collector Jewel) */}
+                {/* Middle: Spacious Specimen Preview (No redundant thumbnail — full breathing room for typography) */}
+                <div className="flex items-center justify-between gap-4 my-auto py-1.5">
+                  <div className="flex items-center gap-4 min-w-0 flex-1">
+                    {/* Miniature Porcelain Specimen Badge */}
                     <button
                       type="button"
                       onClick={() => onSelectElement(previewElement.number)}
-                      className="relative w-[62px] h-[76px] lg:w-[66px] lg:h-[80px] rounded-[8px] p-[3px] foil-card-shell shrink-0 cursor-pointer hover:scale-[1.03] transition-transform"
+                      className="relative w-[68px] h-[82px] rounded-[9px] p-[3px] foil-card-shell shrink-0 cursor-pointer hover:scale-[1.03] transition-transform duration-150"
                       title="点击展开完整电子轨道检视面板"
                     >
                       <div
-                        className="relative w-full h-full rounded-[5px] border flex flex-col items-center justify-between py-1 px-1 overflow-hidden"
+                        className="relative w-full h-full rounded-[6px] border flex flex-col items-center justify-between py-1.5 px-1 overflow-hidden"
                         style={{
-                          borderColor: `${previewGemini?.spectralHex ?? '#1D7BFF'}48`,
-                          background: `linear-gradient(150deg, ${previewGemini?.spectralHex ?? '#1D7BFF'}18 0%, #FFFFFF 55%, #FFF4F5 100%)`,
+                          borderColor: `${previewGemini?.spectralHex ?? '#1D7BFF'}44`,
+                          background: `linear-gradient(150deg, ${previewGemini?.spectralHex ?? '#1D7BFF'}16 0%, #FFFFFF 58%, #FFF6F7 100%)`,
                         }}
                       >
-                        <span
-                          className="absolute top-0.5 right-0.5 w-1 h-1 rotate-45 bg-[#E0282E]"
-                          aria-hidden="true"
-                        />
-                        <span className="font-mono-tech text-[8.5px] font-bold text-[#466080] leading-none">
+                        <span className="font-mono-tech text-[10px] font-bold text-[#3C5470] leading-none">
                           Z={previewElement.number}
                         </span>
                         <span
-                          className="font-display text-[23px] font-bold leading-none"
-                          style={{ color: previewGemini?.spectralHex ?? '#132238' }}
+                          className="font-display text-[25px] font-bold leading-none"
+                          style={{ color: previewGemini?.spectralHex ?? '#101E33' }}
                         >
                           {previewElement.symbol}
                         </span>
-                        <span className="text-[8.5px] font-semibold text-[#132238] leading-none truncate max-w-full">
+                        <span className="text-[10px] font-semibold text-[#101E33] leading-none truncate max-w-full">
                           {previewElement.zhName}
                         </span>
                       </div>
                     </button>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-display text-[15px] lg:text-[16px] font-bold text-[#132238] truncate">
+                      <div className="flex items-baseline gap-2.5 flex-wrap">
+                        <h2 className="font-display text-[19px] lg:text-[21px] font-bold tracking-[-0.02em] text-[#101E33] leading-tight">
                           {previewGemini
                             ? previewGemini.modelName
                             : previewSpeculative
                               ? previewSpeculative.hypothesisTitle
                               : `${previewElement.zhName} · ${previewElement.name}`}
-                        </span>
-                        <span className="font-mono-tech text-[10px] font-semibold text-[#1D7BFF] bg-[#EAF4FF] border border-[#CBE2FF] px-1.5 py-0.5 rounded-[4px]">
+                        </h2>
+                        <span className="font-mono-tech text-[12px] font-semibold text-[#1356C8]">
                           {previewGemini
                             ? previewGemini.verticalSeal
                             : previewSpeculative
@@ -495,7 +489,7 @@ export function PeriodicTableView({
                               : `${CATEGORY_LABELS[previewElement.category]} · ${previewElement.config}`}
                         </span>
                       </div>
-                      <p className="text-[12px] text-[#354E6E] mt-1 line-clamp-2 leading-relaxed">
+                      <p className="text-[13px] text-[#3C5470] mt-1.5 line-clamp-2 leading-relaxed max-w-[62ch]">
                         {previewGemini
                           ? previewGemini.tagline
                           : previewSpeculative
@@ -505,81 +499,70 @@ export function PeriodicTableView({
                     </div>
                   </div>
 
-                  {/* Right Telemetry + Framed Winter-Muse Art Card + Card Deck Shortcut */}
-                  <div className="hidden xl:flex items-center gap-3 shrink-0 pl-3 border-l border-[#BBD6F5]/50">
-                    <div className="space-y-1.5 text-right">
-                      {previewGemini ? (
-                        <div>
-                          <div className="font-mono-tech text-[9.5px] text-[#5C7696]">
-                            {previewGemini.spectralWavelength} · 报价 / M
-                          </div>
-                          <div className="font-mono-tech text-[11.5px] font-bold text-[#132238]">
-                            ${previewGemini.inputPricePerM.toFixed(2)} / ${previewGemini.outputPricePerM.toFixed(0)}
-                          </div>
+                  {/* Right Telemetry + Single Focused CTA */}
+                  <div className="hidden xl:flex flex-col items-end justify-center gap-2 shrink-0 pl-5 border-l border-[#C6DCF7]/70">
+                    {previewGemini ? (
+                      <div className="text-right">
+                        <div className="font-mono-tech text-[11px] font-medium text-[#506A87]">
+                          {previewGemini.spectralWavelength} · 报价 / 1M
                         </div>
-                      ) : (
-                        <div>
-                          <div className="font-mono-tech text-[9.5px] text-[#5C7696]">原子量</div>
-                          <div className="font-mono-tech text-[11.5px] font-bold text-[#132238]">
-                            {previewElement.mass} u
-                          </div>
+                        <div className="font-mono-tech text-[14px] font-bold text-[#101E33] mt-0.5">
+                          {formatPricePair(previewGemini.inputPricePerM, previewGemini.outputPricePerM)}
                         </div>
-                      )}
-                      <button
-                        type="button"
-                        onClick={onOpenCardDeck}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] bg-[#E0282E] hover:bg-[#C81E24] text-white text-[10.5px] font-semibold transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
-                      >
-                        <Cards size={11.5} weight="bold" />
-                        <span>3D 典藏卡组</span>
-                      </button>
-                    </div>
-
-                    {/* Mini Key-Visual Portrait Frame tying directly into the winter anime theme */}
-                    <div className="relative w-[82px] h-[68px] rounded-[7px] overflow-hidden border-2 border-white shadow-[0_6px_18px_rgba(29,123,255,0.2)] shrink-0 bg-[#EAF4FF]">
-                      <img
-                        src={`${import.meta.env.BASE_URL}winter-muse.jpg`}
-                        alt="冬日苍青绯红主视觉"
-                        className="w-full h-full object-cover object-[center_20%]"
-                      />
-                    </div>
+                      </div>
+                    ) : (
+                      <div className="text-right">
+                        <div className="font-mono-tech text-[11px] font-medium text-[#506A87]">相对原子质量</div>
+                        <div className="font-mono-tech text-[14px] font-bold text-[#101E33] mt-0.5">
+                          {previewElement.mass} u
+                        </div>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onOpenCardDeck}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-[#D92329] hover:bg-[#B81D22] text-white text-[12px] font-semibold transition-colors duration-150 cursor-pointer shadow-xs whitespace-nowrap"
+                    >
+                      <Cards size={13} weight="bold" aria-hidden="true" />
+                      <span>浏览 3D 典藏卡组</span>
+                    </button>
                   </div>
                 </div>
 
-                {/* Bottom Legend Row — switches in-place to Constellation Readout when G is active */}
+                {/* Bottom Legend Row */}
                 {constellationActive ? (
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#BBD6F5]/45 text-[11px] text-[#132238] whitespace-nowrap overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#C6DCF7]/70 text-[12px] text-[#101E33] whitespace-nowrap overflow-hidden">
                     <div className="flex items-center gap-1.5 min-w-0 truncate">
-                      <Sparkle size={12} weight="fill" className="text-[#E0282E] shrink-0" />
+                      <Sparkle size={13} weight="fill" className="text-[#D92329] shrink-0" aria-hidden="true" />
                       <strong className="shrink-0">光轨共振：</strong>
-                      <span className="font-mono-tech font-semibold text-[#1D7BFF] shrink-0">
+                      <span className="font-mono-tech font-semibold text-[#1356C8] shrink-0">
                         H(1,1) → C(14,2) → Ne(18,2) → Ar(18,3)
                       </span>
-                      <span className="hidden xl:inline text-[#466080] truncate">
+                      <span className="hidden xl:inline text-[#3C5470] truncate">
                         · 轻非金属与第 18 族稀有气体对角带
                       </span>
                     </div>
-                    <span className="font-mono-tech text-[10px] text-[#E0282E] font-semibold shrink-0">
+                    <span className="font-mono-tech text-[11.5px] text-[#D92329] font-semibold shrink-0">
                       按 G 关闭
                     </span>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#BBD6F5]/45 text-[10.5px] text-[#466080] whitespace-nowrap">
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-[2px] bg-white border border-white shadow-2xs border-l-[3px] border-l-[#E0282E]" />
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#C6DCF7]/70 text-[11.5px] text-[#3C5470] whitespace-nowrap">
+                    <div className="flex items-center gap-4 shrink-0">
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <span className="w-2.5 h-2.5 rounded-[2px] bg-white border border-[#D4E5F9] border-l-[3px] border-l-[#D92329]" />
                         已发布 (4)
                       </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-[2px] bg-white/80 border border-[#2B87FF]" />
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <span className="w-2.5 h-2.5 rounded-[2px] bg-white border border-[#2B87FF]" />
                         推演槽位 (9)
                       </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-[2px] bg-white/60 border border-white" />
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <span className="w-2.5 h-2.5 rounded-[2px] bg-white/85 border border-[#C6DCF7]" />
                         IUPAC 元素 (105)
                       </span>
                     </div>
-                    <span className="hidden lg:inline font-mono-tech text-[10px] text-[#5C7696] shrink-0">
+                    <span className="hidden lg:inline font-mono-tech text-[11.5px] text-[#506A87] shrink-0">
                       点击检视轨道 · ← → 切换 · G 共振 · V 光幕
                     </span>
                   </div>
@@ -589,24 +572,24 @@ export function PeriodicTableView({
               {/* All main-table chemical elements (rows 1..7) */}
               {mainElements.map((el) => renderTile(el))}
 
-              {/* Subtle Lanthanide / Actinide placeholder indices at (6,3) and (7,3) */}
+              {/* Lanthanide / Actinide placeholder indices at (6,3) and (7,3) */}
               <div
                 style={{ gridColumn: 3, gridRow: 6 }}
-                className="flex flex-col items-center justify-center rounded-[6px] border border-dashed border-[#9AC4F5]/75 bg-white/40 backdrop-blur-[4px] text-[#466080] select-none"
+                className="flex flex-col items-center justify-center rounded-[7px] border border-dashed border-[#8ABAF4] bg-white/62 text-[#3C5470] select-none"
               >
-                <span className="font-mono-tech text-[9.5px] font-semibold">57–71</span>
-                <span className="text-[9px]">镧系</span>
+                <span className="font-mono-tech text-[10.5px] font-semibold">57–71</span>
+                <span className="text-[10px] font-medium">镧系</span>
               </div>
               <div
                 style={{ gridColumn: 3, gridRow: 7 }}
-                className="flex flex-col items-center justify-center rounded-[6px] border border-dashed border-[#9AC4F5]/75 bg-white/40 backdrop-blur-[4px] text-[#466080] select-none"
+                className="flex flex-col items-center justify-center rounded-[7px] border border-dashed border-[#8ABAF4] bg-white/62 text-[#3C5470] select-none"
               >
-                <span className="font-mono-tech text-[9.5px] font-semibold">89–103</span>
-                <span className="text-[9px]">锕系</span>
+                <span className="font-mono-tech text-[10.5px] font-semibold">89–103</span>
+                <span className="text-[10px] font-medium">锕系</span>
               </div>
             </div>
 
-            {/* G-Key Constellation Resonance SVG Overlay (Cerulean-to-Vermilion luminous crystal rail) */}
+            {/* G-Key Constellation Resonance SVG Overlay */}
             {constellationActive && (
               <svg
                 key={constellationCycle}
@@ -619,24 +602,22 @@ export function PeriodicTableView({
                   <linearGradient id="constellation-beam" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#1356C8" />
                     <stop offset="55%" stopColor="#1D7BFF" />
-                    <stop offset="82%" stopColor="#E0282E" />
+                    <stop offset="82%" stopColor="#D92329" />
                     <stop offset="100%" stopColor="#B91C1C" />
                   </linearGradient>
                 </defs>
 
-                {/* Crisp porcelain-white casing for high contrast over bright winter sky */}
                 <path
                   d={constellationPathD}
                   pathLength={1}
                   fill="none"
                   stroke="#FFFFFF"
-                  strokeOpacity="0.92"
+                  strokeOpacity="0.95"
                   strokeWidth="6.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   className="constellation-path"
                 />
-                {/* Saturated Cerulean-to-Vermilion crystalline light beam */}
                 <path
                   d={constellationPathD}
                   pathLength={1}
@@ -665,7 +646,7 @@ export function PeriodicTableView({
                       width="28"
                       height="15"
                       rx="4"
-                      fill={idx === 2 ? '#E0282E' : '#132238'}
+                      fill={idx === 2 ? '#D92329' : '#132238'}
                     />
                     <text
                       x={pt.x}
@@ -685,24 +666,24 @@ export function PeriodicTableView({
           </div>
 
           {/* F-Block (Lanthanides Row 8 & Actinides Row 9) */}
-          <div className="mt-3 pt-2.5 border-t border-white/75">
+          <div className="mt-3 pt-2.5 border-t border-[#C6DCF7]/75">
             <div
               className="grid gap-1"
               style={{
                 gridTemplateColumns: 'repeat(18, minmax(0, 1fr))',
-                gridTemplateRows: 'repeat(2, minmax(58px, auto))',
+                gridTemplateRows: 'repeat(2, minmax(60px, auto))',
               }}
             >
               <div
                 style={{ gridColumn: '1 / 3', gridRow: 1 }}
-                className="flex items-center justify-end pr-2.5 text-[10.5px] font-semibold text-[#466080] select-none"
+                className="flex items-center justify-end pr-3 text-[11.5px] font-semibold text-[#3C5470] select-none"
               >
                 <span className="font-mono-tech">57–71</span>
                 <span className="ml-1.5">镧系</span>
               </div>
               <div
                 style={{ gridColumn: '1 / 3', gridRow: 2 }}
-                className="flex items-center justify-end pr-2.5 text-[10.5px] font-semibold text-[#466080] select-none"
+                className="flex items-center justify-end pr-3 text-[11.5px] font-semibold text-[#3C5470] select-none"
               >
                 <span className="font-mono-tech">89–103</span>
                 <span className="ml-1.5">锕系</span>

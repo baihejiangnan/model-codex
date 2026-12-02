@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -18,6 +18,8 @@ import { GEMINI_MODEL_BY_NUMBER, SPECULATIVE_BY_NUMBER } from '../../data/gemini
 import { getElementRankings, RANKINGS_BY_MODEL_ID } from '../../data/leaderboards';
 import type { AtlasModel, ThinkingLevel } from '../../types/periodic';
 import { BohrAtom } from '../BohrAtom';
+import { ModalLayer } from '../ModalLayer';
+import { formatPricePair } from '../../utils/format';
 import type { InspectorTarget } from '../SpecimenInspector';
 
 interface MobileInspectorSheetProps {
@@ -52,25 +54,18 @@ export function MobileInspectorSheet({
   onAddCompoundUnit,
 }: MobileInspectorSheetProps) {
   const [thinkingLevel, setThinkingLevel] = useState<ThinkingLevel>('high');
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setThinkingLevel('high');
   }, [target]);
 
-  // Lock background scroll while Bottom Sheet is open
-  useEffect(() => {
-    if (!target) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [target]);
-
+  // 滚动锁 / Esc / 焦点陷阱 / 焦点归还统一交给 ModalLayer（退场动画结束后才解锁滚动）
   return (
     <AnimatePresence>
       {target && (
         <>
+          <ModalLayer panelRef={panelRef} onClose={onClose} lockScroll />
           <motion.div
             key="mobile-inspector-backdrop"
             initial={{ opacity: 0 }}
@@ -84,12 +79,16 @@ export function MobileInspectorSheet({
 
           <motion.aside
             key="mobile-inspector-sheet"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            tabIndex={-1}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 36 }}
             aria-label="标本详情底部抽屉"
-            className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] rounded-t-[22px] glass-drawer flex flex-col overflow-hidden shadow-[0_-16px_48px_rgba(19,34,56,0.22)]"
+            className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] rounded-t-[22px] glass-drawer flex flex-col overflow-hidden shadow-[0_-16px_48px_rgba(19,34,56,0.22)] focus:outline-none"
           >
             {/* Drag Handle Pill */}
             <div className="pt-2.5 pb-1 flex justify-center shrink-0 bg-white/70">
@@ -330,26 +329,28 @@ function MobileElementBody({
                 })}
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                <div className="p-2 rounded-[9px] bg-[#F4F9FF] border border-[#DCEBFC]">
-                  <div className="font-mono-tech text-[9.5px] text-[#5C7696]">AA 指数</div>
-                  <div
-                    className="font-display text-[20px] font-bold leading-tight mt-0.5"
+              <div className="rounded-[10px] bg-[#F5F9FF] border border-[#DCEBFC] divide-y divide-[#DCEBFC]">
+                <div className="px-3 py-2 flex items-baseline justify-between gap-2">
+                  <span className="text-[11.5px] font-medium text-[#506A87]">AA 智能指数</span>
+                  <span
+                    className="font-display text-[22px] font-bold leading-none"
                     style={{ color: gm.spectralHex }}
                   >
                     {activeThinking.intelligenceIndex}
-                  </div>
+                  </span>
                 </div>
-                <div className="p-2 rounded-[9px] bg-[#F4F9FF] border border-[#DCEBFC]">
-                  <div className="font-mono-tech text-[9.5px] text-[#5C7696]">响应手感</div>
-                  <div className="text-[11px] font-semibold text-[#132238] mt-1 leading-snug">
-                    {activeThinking.latencyLabel}
+                <div className="grid grid-cols-2 divide-x divide-[#DCEBFC]">
+                  <div className="px-3 py-2">
+                    <div className="text-[10.5px] font-medium text-[#506A87]">响应手感</div>
+                    <div className="font-mono-tech text-[12px] font-semibold text-[#101E33] mt-0.5 leading-snug">
+                      {activeThinking.latencyLabel}
+                    </div>
                   </div>
-                </div>
-                <div className="p-2 rounded-[9px] bg-[#F4F9FF] border border-[#DCEBFC]">
-                  <div className="font-mono-tech text-[9.5px] text-[#5C7696]">推理开销</div>
-                  <div className="font-mono-tech text-[11px] font-semibold text-[#132238] mt-1">
-                    {activeThinking.relativeCost}
+                  <div className="px-3 py-2">
+                    <div className="text-[10.5px] font-medium text-[#506A87]">推理开销</div>
+                    <div className="font-mono-tech text-[12px] font-semibold text-[#101E33] mt-0.5 leading-snug">
+                      {activeThinking.relativeCost}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -363,7 +364,7 @@ function MobileElementBody({
               <div className="p-3 rounded-[12px] bg-white/90 border border-white shadow-2xs">
                 <div className="font-mono-tech text-[9.5px] text-[#5C7696]">标准报价 / 1M</div>
                 <div className="font-mono-tech text-[13px] font-bold text-[#132238] mt-0.5">
-                  ${gm.inputPricePerM.toFixed(2)} / ${gm.outputPricePerM.toFixed(2)}
+                  {formatPricePair(gm.inputPricePerM, gm.outputPricePerM)}
                 </div>
                 <div className="text-[10px] text-[#466080] mt-1 leading-snug">
                   {gm.cachedDiscount}
@@ -575,9 +576,7 @@ function MobileAtlasBody({
           <div className="p-3 rounded-[12px] bg-white/90 border border-white shadow-2xs">
             <div className="font-mono-tech text-[10px] text-[#5C7696]">参考报价 / 1M</div>
             <div className="font-mono-tech text-[13.5px] font-bold text-[#132238] mt-0.5">
-              {model.inputPricePerM !== null && model.outputPricePerM !== null
-                ? `$${model.inputPricePerM} / $${model.outputPricePerM}`
-                : '自托管部署'}
+              {formatPricePair(model.inputPricePerM, model.outputPricePerM, { compact: true, fallback: '自托管部署' })}
             </div>
           </div>
         </div>

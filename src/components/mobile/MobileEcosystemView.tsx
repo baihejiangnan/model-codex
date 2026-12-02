@@ -4,6 +4,7 @@ import { Buildings, LockOpen, Palette, Plus, Stack, Trophy } from '@phosphor-ico
 import { ATLAS_COLUMNS, ATLAS_LABS, ATLAS_MODELS } from '../../data/ecosystemModels';
 import { RANKINGS_BY_MODEL_ID } from '../../data/leaderboards';
 import type { AtlasModel, HeatmapLens } from '../../types/periodic';
+import { formatPricePair, parseContextTokens } from '../../utils/format';
 
 interface MobileEcosystemViewProps {
   lens: HeatmapLens;
@@ -58,7 +59,7 @@ export function MobileEcosystemView({
   const filteredModels = useMemo(() => {
     return ATLAS_MODELS.filter((m) => {
       if (filter === 'open' && !m.openWeight) return false;
-      if (filter === 'long-ctx' && !m.contextWindow.includes('M')) return false;
+      if (filter === 'long-ctx' && parseContextTokens(m.contextWindow) < 1_000_000) return false;
       if (!query) return true;
       const hay = `${m.name} ${m.symbol} ${m.lab} ${m.tagline} ${m.strengths.join(' ')}`.toLowerCase();
       return hay.includes(query);
@@ -79,15 +80,20 @@ export function MobileEcosystemView({
     }
 
     return ATLAS_COLUMNS.filter((col) => selectedSlice === 'all' || col.id === selectedSlice)
-      .map((col, idx) => ({
+      .map((col) => ({
         id: col.id,
         title: col.title,
-        tag: `G${idx + 1}`,
+        tag: ARCHETYPE_LABEL_MAP[col.id]?.code ?? col.id,
         subtitle: col.criterion,
         models: filteredModels.filter((m) => m.archetype === col.id),
       }))
       .filter((s) => s.models.length > 0);
   }, [axis, selectedSlice, filteredModels]);
+
+  const visibleModelCount = useMemo(
+    () => sections.reduce((sum, s) => sum + s.models.length, 0),
+    [sections],
+  );
 
   return (
     <section className="px-3.5 pt-3 pb-24 space-y-3.5">
@@ -103,7 +109,7 @@ export function MobileEcosystemView({
             </p>
           </div>
           <span className="font-mono-tech text-[10.5px] font-bold px-2 py-0.5 rounded-[6px] bg-[#EAF4FF] text-[#1D7BFF] shrink-0">
-            {filteredModels.length} 款
+            {visibleModelCount} 款
           </span>
         </div>
 
@@ -150,7 +156,7 @@ export function MobileEcosystemView({
         </div>
 
         {/* Quick Horizontal Jump Pills for Selected Axis */}
-        <div className="-mx-1 px-1 overflow-x-auto no-scrollbar flex items-center gap-1.5">
+        <div className="-mx-1 px-1 overflow-x-auto no-scrollbar scroll-fade-x flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSelectedSlice('all')}
@@ -277,7 +283,8 @@ export function MobileEcosystemView({
                       tabIndex={0}
                       onClick={() => onSelectModel(model)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
+                        // 仅响应容器自身的按键，避免截走内层「加入合成台」按钮的原生激活
+                        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                           e.preventDefault();
                           onSelectModel(model);
                         }
@@ -324,9 +331,7 @@ export function MobileEcosystemView({
                             <span>{model.contextWindow}</span>
                             <span>·</span>
                             <span className="font-semibold text-[#132238]">
-                              {model.inputPricePerM !== null && model.outputPricePerM !== null
-                                ? `$${model.inputPricePerM}/$${model.outputPricePerM}`
-                                : '自托管'}
+                              {formatPricePair(model.inputPricePerM, model.outputPricePerM, { compact: true, separator: '/', fallback: '自托管' })}
                             </span>
                           </div>
 

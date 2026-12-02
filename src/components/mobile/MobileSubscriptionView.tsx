@@ -60,6 +60,7 @@ export function MobileSubscriptionView({ searchQuery }: MobileSubscriptionViewPr
         p.priceLabel,
         p.quotaHeadline,
         p.includedModels.join(' '),
+        p.bestFor.join(' '),
       ]
         .join(' ')
         .toLowerCase();
@@ -100,8 +101,8 @@ export function MobileSubscriptionView({ searchQuery }: MobileSubscriptionViewPr
             </div>
           </div>
         </div>
-        <p className="text-[10.5px] text-[#748CA8] leading-snug">
-          注：数据经 pi DeepSeek Search API 核验至 2026-11 下旬，各厂定价与滚窗限额随时变动，仅为参考，请以官网结账页及实测为准。
+        <p className="text-[11.5px] text-[#506A87] leading-snug">
+          价格与实测等值核验截至 2026 年 11 月下旬，各平台定价与滚窗限额随时变动，请以官网结账页及实测为准。
         </p>
       </div>
 
@@ -118,7 +119,7 @@ export function MobileSubscriptionView({ searchQuery }: MobileSubscriptionViewPr
             <span className="text-[10.5px] text-[#5C7696]">横滑查看 →</span>
           </div>
 
-          <div className="-mx-3.5 px-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory flex gap-2.5 pb-1">
+          <div className="-mx-3.5 px-3.5 overflow-x-auto no-scrollbar scroll-fade-x snap-x snap-proximity flex gap-2.5 pb-1">
             {TOP_VALUE_PICKS.map((pick, idx) => {
               const plan = SUBSCRIPTION_PLANS.find((p) => p.id === pick.planId);
               return (
@@ -176,7 +177,7 @@ export function MobileSubscriptionView({ searchQuery }: MobileSubscriptionViewPr
             <span className="text-[10.5px] text-[#5C7696]">双池互备 →</span>
           </div>
 
-          <div className="-mx-3.5 px-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory flex gap-2.5 pb-1">
+          <div className="-mx-3.5 px-3.5 overflow-x-auto no-scrollbar scroll-fade-x snap-x snap-proximity flex gap-2.5 pb-1">
             {SUBSCRIPTION_GOLDEN_COMBOS.map((combo) => (
               <div
                 key={combo.id}

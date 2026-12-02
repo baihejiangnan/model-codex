@@ -51,38 +51,38 @@ export function MobileHeader({
       className="sticky top-0 z-30 glass-header"
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
-      <div className="h-[52px] px-3.5 flex items-center justify-between gap-2">
-        {/* Compact Brand Identity */}
+      <div className="h-[54px] px-3.5 flex items-center justify-between gap-2">
+        {/* Brand Identity */}
         <div className="flex items-center gap-2 min-w-0">
-          <div className="relative w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#1D7BFF] to-[#1356C8] text-white flex items-center justify-center shadow-[0_3px_12px_rgba(29,123,255,0.32)] shrink-0">
-            <Atom size={17} weight="bold" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#E0282E] ring-2 ring-white" />
+          <div className="relative w-8 h-8 rounded-[8px] bg-gradient-to-br from-[#1D7BFF] to-[#1356C8] text-white flex items-center justify-center shadow-[0_3px_10px_rgba(29,123,255,0.3)] shrink-0">
+            <Atom size={17} weight="bold" aria-hidden="true" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#D92329] ring-2 ring-white" />
           </div>
           <div className="min-w-0 leading-tight">
-            <h1 className="font-display text-[15.5px] font-bold tracking-tight text-[#132238] truncate">
+            <h1 className="font-display text-[16px] font-bold tracking-[-0.02em] text-[#101E33] truncate">
               大模型万象谱
             </h1>
-            <div className="font-mono-tech text-[9.5px] font-medium text-[#5C7696] tracking-wide">
-              MODEL CODEX
+            <div className="text-[11px] font-medium text-[#506A87] truncate">
+              Model Codex
             </div>
           </div>
         </div>
 
-        {/* Right Action Pill Cluster */}
+        {/* Right Action Cluster */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* Compound Bench Trigger Pill */}
+          {/* Compound Bench Trigger */}
           <button
             type="button"
             onClick={onOpenBench}
             aria-label="打开分子合成台"
-            className="h-9 px-2.5 rounded-[10px] bg-white/88 active:bg-white border border-white shadow-[0_2px_8px_rgba(19,34,56,0.06)] flex items-center gap-1.5 transition-transform active:scale-95"
+            className="h-9 px-2.5 rounded-[9px] bg-white/92 active:bg-white border border-[#D6E6FA] shadow-2xs flex items-center gap-1.5 transition-transform duration-150 active:scale-95"
           >
-            <Flask size={15} weight="fill" className="text-[#1D7BFF] shrink-0" />
-            <span className="font-mono-tech text-[11px] font-bold text-[#E0282E] max-w-[54px] truncate">
+            <Flask size={15} weight="fill" className="text-[#1D7BFF] shrink-0" aria-hidden="true" />
+            <span className="font-mono-tech text-[12px] font-bold text-[#D92329] max-w-[56px] truncate">
               {compoundCount > 0 ? compoundFormula : '合成'}
             </span>
             {compoundCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#132238] text-white font-mono-tech text-[9.5px] font-bold flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-[#132238] text-white font-mono-tech text-[10px] font-bold flex items-center justify-center">
                 {compoundCount}
               </span>
             )}
@@ -100,15 +100,15 @@ export function MobileHeader({
             }}
             aria-label="搜索元素或模型"
             aria-expanded={showSearchBar}
-            className={`relative w-9 h-9 rounded-[10px] border flex items-center justify-center transition-all active:scale-95 ${
+            className={`relative w-9 h-9 rounded-[9px] border flex items-center justify-center transition-[background-color,border-color,color,transform] duration-150 active:scale-95 ${
               showSearchBar
-                ? 'bg-[#1D7BFF] text-white border-[#1D7BFF] shadow-[0_3px_10px_rgba(29,123,255,0.28)]'
-                : 'bg-white/88 text-[#132238] border-white shadow-[0_2px_8px_rgba(19,34,56,0.06)]'
+                ? 'bg-[#132238] text-white border-[#132238] shadow-xs'
+                : 'bg-white/92 text-[#101E33] border-[#D6E6FA] shadow-2xs'
             }`}
           >
-            <MagnifyingGlass size={16} weight="bold" />
+            <MagnifyingGlass size={16} weight="bold" aria-hidden="true" />
             {searchQuery && !searchOpen && (
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#E0282E]" />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#D92329]" />
             )}
           </button>
 
@@ -117,9 +117,9 @@ export function MobileHeader({
             type="button"
             onClick={onCycleVeil}
             aria-label={`切换背景光幕，当前${VEIL_SHORT[veil]}`}
-            className="h-9 px-2 rounded-[10px] bg-white/88 active:bg-white border border-white shadow-[0_2px_8px_rgba(19,34,56,0.06)] flex items-center gap-1 text-[11px] font-semibold text-[#132238] transition-transform active:scale-95"
+            className="h-9 px-2.5 rounded-[9px] bg-white/92 active:bg-white border border-[#D6E6FA] shadow-2xs flex items-center gap-1 text-[12px] font-semibold text-[#101E33] transition-transform duration-150 active:scale-95"
           >
-            <Snowflake size={14} weight="bold" className="text-[#1D7BFF] shrink-0" />
+            <Snowflake size={14} weight="bold" className="text-[#1D7BFF] shrink-0" aria-hidden="true" />
             <span>{VEIL_SHORT[veil]}</span>
           </button>
         </div>
@@ -134,14 +134,15 @@ export function MobileHeader({
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-white/80"
+            className="overflow-hidden border-t border-[#DCEBFC]"
           >
             <div className="px-3.5 py-2 flex items-center gap-2">
               <div className="relative flex-1">
                 <MagnifyingGlass
                   size={15}
                   weight="bold"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5C7696] pointer-events-none"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#506A87] pointer-events-none"
+                  aria-hidden="true"
                 />
                 <input
                   ref={inputRef}
@@ -150,14 +151,14 @@ export function MobileHeader({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="搜索元素符号、模型名称或实验室…"
                   aria-label="搜索元素或模型"
-                  className="w-full h-9 pl-9 pr-8 rounded-[10px] bg-white/95 border border-[#CBE2FF] text-[13px] text-[#132238] placeholder:text-[#748CA8] focus:outline-none focus:border-[#1D7BFF]"
+                  className="w-full h-9 pl-9 pr-8 rounded-[9px] bg-white border border-[#BBD6F5] text-[13.5px] text-[#101E33] placeholder:text-[#506A87] focus:outline-none focus:border-[#1D7BFF]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => onSearchChange('')}
                     aria-label="清空搜索词"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#EAF3FF] text-[#466080] flex items-center justify-center"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#EAF3FF] text-[#3C5470] flex items-center justify-center"
                   >
                     <X size={11} weight="bold" />
                   </button>
@@ -169,7 +170,7 @@ export function MobileHeader({
                   onSearchChange('');
                   setSearchOpen(false);
                 }}
-                className="text-[12.5px] font-semibold text-[#466080] px-1.5 py-1 shrink-0"
+                className="text-[13px] font-semibold text-[#3C5470] px-1.5 py-1 shrink-0"
               >
                 取消
               </button>

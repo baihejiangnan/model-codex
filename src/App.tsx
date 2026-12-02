@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CardGalleryView } from './components/CardGalleryView';
 import { CompoundBench } from './components/CompoundBench';
 import { EcosystemAtlasView } from './components/EcosystemAtlasView';
 import { LeaderboardView } from './components/LeaderboardView';
+import { hasOpenModalLayer } from './components/ModalLayer';
 import { PeriodicTableView } from './components/PeriodicTableView';
 import { SpecimenInspector, type InspectorTarget } from './components/SpecimenInspector';
 import { SubscriptionView } from './components/SubscriptionView';
@@ -18,10 +19,10 @@ import { MobileInspectorSheet } from './components/mobile/MobileInspectorSheet';
 import { MobileLeaderboardView } from './components/mobile/MobileLeaderboardView';
 import { MobilePeriodicView } from './components/mobile/MobilePeriodicView';
 import { MobileSubscriptionView } from './components/mobile/MobileSubscriptionView';
-import { COMPOUND_UNIT_BY_ID } from './data/ecosystemModels';
+import { COMPOUND_UNIT_BY_ID, PRESET_COMPOUNDS } from './data/ecosystemModels';
 import { useIsMobile } from './hooks/useIsMobile';
 import type { AtlasModel, HeatmapLens, ViewMode } from './types/periodic';
-import { buildCompoundFormula } from './utils/compoundFormula';
+import { matchCompoundPreset, resolveCompoundFormula } from './utils/compoundFormula';
 
 const VEIL_ORDER: VeilPreset[] = ['mist', 'clear', 'frost'];
 const VEIL_TOAST: Record<VeilPreset, string> = {
@@ -48,45 +49,70 @@ export default function App() {
     'gemini-h',
   ]);
   const [benchExpanded, setBenchExpanded] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const toastSeqRef = useRef(0);
 
-  const showToast = useCallback((msg: string) => {
-    setToastMessage(msg);
+  // 跨断点切换时收起合成台：避免桌面端展开态直接变成移动端模态抽屉
+  const [prevIsMobile, setPrevIsMobile] = useState(isMobile);
+  if (prevIsMobile !== isMobile) {
+    setPrevIsMobile(isMobile);
+    setBenchExpanded(false);
+  }
+
+  // 每次提示都生成新事件 id：连续加入同一模型时也会重启计时
+  const showToast = useCallback((text: string) => {
+    toastSeqRef.current += 1;
+    setToast({ id: toastSeqRef.current, text });
   }, []);
 
   useEffect(() => {
-    if (!toastMessage) return;
-    const timer = window.setTimeout(() => setToastMessage(null), 2200);
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2200);
     return () => window.clearTimeout(timer);
-  }, [toastMessage]);
+  }, [toast]);
 
+  // 注意：以下 handler 均不在 state updater 内触发副作用，保证 StrictMode 下不重复执行
   const handleToggleConstellation = useCallback(() => {
-    setConstellationActive((prev) => {
-      const next = !prev;
-      if (next) setConstellationCycle((c) => c + 1);
-      return next;
-    });
-  }, []);
+    const next = !constellationActive;
+    setConstellationActive(next);
+    if (next) setConstellationCycle((c) => c + 1);
+  }, [constellationActive]);
 
   const handleCycleVeil = useCallback(() => {
-    setVeil((prev) => {
-      const next = VEIL_ORDER[(VEIL_ORDER.indexOf(prev) + 1) % VEIL_ORDER.length];
-      showToast(VEIL_TOAST[next]);
-      return next;
-    });
-  }, [showToast]);
+    const next = VEIL_ORDER[(VEIL_ORDER.indexOf(veil) + 1) % VEIL_ORDER.length];
+    setVeil(next);
+    showToast(VEIL_TOAST[next]);
+  }, [veil, showToast]);
+
+  const handleModeChange = useCallback(
+    (nextMode: ViewMode) => {
+      if (nextMode === mode) return;
+      setMode(nextMode);
+      if (nextMode === 'atlas' && lens === 'mass') {
+        setLens('default');
+      }
+      setInspectorTarget(null);
+      if (isMobile) {
+        setBenchExpanded(false);
+      }
+    },
+    [mode, lens, isMobile],
+  );
 
   // Global keyboard shortcuts (Desktop): G (constellation pulse), V (cycle winter snow veil)
   useEffect(() => {
     if (isMobile) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.isComposing || e.defaultPrevented) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) {
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'g' || e.key === 'G') {
-        if (mode !== 'gemini') setMode('gemini');
+        // 模态抽屉打开时不切换视图，避免背景状态与抽屉内容错位
+        if (hasOpenModalLayer()) return;
+        handleModeChange('gemini');
         handleToggleConstellation();
       } else if (e.key === 'v' || e.key === 'V') {
         handleCycleVeil();
@@ -94,19 +120,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isMobile, mode, handleToggleConstellation, handleCycleVeil]);
-
-  const handleModeChange = (nextMode: ViewMode) => {
-    if (nextMode === mode) return;
-    setMode(nextMode);
-    if (nextMode === 'atlas' && lens === 'mass') {
-      setLens('default');
-    }
-    setInspectorTarget(null);
-    if (isMobile) {
-      setBenchExpanded(false);
-    }
-  };
+  }, [isMobile, handleModeChange, handleToggleConstellation, handleCycleVeil]);
 
   const handleSelectElement = (num: number) => {
     setBenchExpanded(false);
@@ -126,27 +140,23 @@ export default function App() {
   const handleAddCompoundUnit = (unitId: string) => {
     const unit = COMPOUND_UNIT_BY_ID[unitId];
     if (!unit) return;
-    setCompoundUnitIds((prev) => {
-      if (prev.length >= 4) {
-        showToast('合成台最多装填 4 个单元，请先移除一个');
-        return prev;
-      }
-      showToast(`已将 ${unit.symbol} (${unit.name}) 加入分子合成台`);
-      return [...prev, unitId];
-    });
+    if (compoundUnitIds.length >= 4) {
+      showToast('合成台最多装填 4 个单元，请先移除一个');
+      return;
+    }
+    setCompoundUnitIds((prev) => (prev.length >= 4 ? prev : [...prev, unitId]));
+    showToast(`已将 ${unit.symbol} (${unit.name}) 加入分子合成台`);
   };
 
   const handleToggleBench = () => {
-    setBenchExpanded((prev) => {
-      const next = !prev;
-      if (next) setInspectorTarget(null);
-      return next;
-    });
+    const next = !benchExpanded;
+    setBenchExpanded(next);
+    if (next) setInspectorTarget(null);
   };
 
   const compoundFormula = useMemo(() => {
     const units = compoundUnitIds.map((id) => COMPOUND_UNIT_BY_ID[id]).filter(Boolean);
-    return buildCompoundFormula(units);
+    return resolveCompoundFormula(units, matchCompoundPreset(compoundUnitIds, PRESET_COMPOUNDS));
   }, [compoundUnitIds]);
 
   const selectedElementNumber =
@@ -363,7 +373,7 @@ export default function App() {
 
       {/* Transient Tactile Toast */}
       <AnimatePresence>
-        {toastMessage && (
+        {toast && (
           <motion.div
             key="toast"
             initial={{ opacity: 0, y: -10 }}
@@ -373,7 +383,7 @@ export default function App() {
             role="status"
             className="fixed top-[62px] md:top-16 left-1/2 -translate-x-1/2 z-[60] max-w-[90vw] truncate px-3.5 py-2 rounded-[8px] bg-[#132238]/92 backdrop-blur-md text-white text-[12px] font-semibold shadow-[0_8px_24px_rgba(19,34,56,0.22)] pointer-events-none"
           >
-            {toastMessage}
+            {toast.text}
           </motion.div>
         )}
       </AnimatePresence>

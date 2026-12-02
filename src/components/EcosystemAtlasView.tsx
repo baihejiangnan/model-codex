@@ -3,6 +3,7 @@ import { LockOpen, Plus } from '@phosphor-icons/react';
 import { ATLAS_COLUMNS, ATLAS_LABS, ATLAS_MODELS } from '../data/ecosystemModels';
 import { RANKINGS_BY_MODEL_ID } from '../data/leaderboards';
 import type { AtlasModel, HeatmapLens } from '../types/periodic';
+import { formatUsd, parseContextTokens } from '../utils/format';
 
 interface EcosystemAtlasViewProps {
   lens: HeatmapLens;
@@ -38,11 +39,13 @@ export function EcosystemAtlasView({
   onAddCompoundUnit,
 }: EcosystemAtlasViewProps) {
   const [filter, setFilter] = useState<AtlasFilter>('all');
+  const [focusedColId, setFocusedColId] = useState<string | null>(null);
   const query = searchQuery.trim().toLowerCase();
 
   const matchesModel = (m: AtlasModel): boolean => {
     if (filter === 'open' && !m.openWeight) return false;
-    if (filter === 'long-ctx' && !m.contextWindow.includes('M')) return false;
+    if (filter === 'long-ctx' && parseContextTokens(m.contextWindow) < 1_000_000) return false;
+    if (focusedColId && m.archetype !== focusedColId) return false;
     if (!query) return true;
     const hay = `${m.name} ${m.symbol} ${m.lab} ${m.tagline} ${m.strengths.join(' ')}`.toLowerCase();
     return hay.includes(query);
@@ -59,22 +62,29 @@ export function EcosystemAtlasView({
     return map;
   }, []);
 
+  /* Give the sparse 6th column a slightly trimmer proportion so the high-density G1–G5 columns breathe */
+  const matrixGridTemplate = '168px repeat(5, minmax(0, 1fr)) minmax(154px, 0.82fr)';
+
   return (
     <section className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-4 pb-24">
-      {/* Frosted Winter-Glass Framing Banner */}
-      <div className="glass-stage rounded-[10px] px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+      {/* Framing Banner */}
+      <div className="glass-stage rounded-[12px] px-5 py-3.5 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-[19px] sm:text-[21px] font-bold tracking-tight text-[#132238]">
+          <h2 className="font-display text-[20px] sm:text-[22px] font-bold tracking-[-0.025em] text-[#101E33]">
             2026 年 12 月前沿大模型能力对照矩阵
           </h2>
-          <p className="text-[12.5px] text-[#466080] mt-0.5">
-            纵轴按 11 家核心实验室分列（已按 2026.12 最新官方价目核验，含 MiniMax M3.1、Mistral Large 4、Meta Muse、Kimi K3.1 Pro 等），横轴按 6 类真实工程定位对照。
+          <p className="text-[13px] text-[#3C5470] mt-0.5">
+            纵轴按 11 家核心实验室分列，横轴按 6 类真实工程定位对照；点击列头可聚焦单一定位横向对比。
           </p>
         </div>
 
-        {/* Filter & Optical Lens Controls (Scoped cleanly inside Matrix view) */}
+        {/* Filter & Optical Lens Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1 p-0.5 rounded-[6px] bg-white/80 border border-white shadow-2xs">
+          <div
+            className="inline-flex items-center gap-0.5 p-0.5 rounded-[7px] bg-[#EEF5FD] border border-[#D4E5F9]"
+            role="group"
+            aria-label="矩阵模型筛选"
+          >
             {[
               { id: 'all', label: `全部模型 (${ATLAS_MODELS.length})` },
               { id: 'open', label: '仅开放权重' },
@@ -84,10 +94,10 @@ export function EcosystemAtlasView({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id as AtlasFilter)}
-                className={`px-2.5 py-1 rounded-[4px] text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-[5px] text-[12px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                   filter === tab.id
-                    ? 'bg-[#1D7BFF] text-white shadow-xs'
-                    : 'text-[#466080] hover:text-[#132238] hover:bg-white'
+                    ? 'bg-[#1D7BFF] text-white shadow-2xs'
+                    : 'text-[#3C5470] hover:text-[#101E33] hover:bg-white/80'
                 }`}
               >
                 {tab.label}
@@ -96,7 +106,7 @@ export function EcosystemAtlasView({
           </div>
 
           <div
-            className="inline-flex items-center gap-0.5 p-0.5 rounded-[6px] bg-white/80 border border-white shadow-2xs"
+            className="inline-flex items-center gap-0.5 p-0.5 rounded-[7px] bg-[#EEF5FD] border border-[#D4E5F9]"
             role="group"
             aria-label="矩阵维度刻度"
           >
@@ -105,10 +115,10 @@ export function EcosystemAtlasView({
                 key={opt.id}
                 type="button"
                 onClick={() => onLensChange(opt.id)}
-                className={`px-2 py-1 rounded-[4px] text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-[5px] text-[12px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                   lens === opt.id
                     ? 'bg-[#132238] text-white'
-                    : 'text-[#466080] hover:text-[#132238]'
+                    : 'text-[#3C5470] hover:text-[#101E33]'
                 }`}
               >
                 {opt.label}
@@ -120,71 +130,87 @@ export function EcosystemAtlasView({
 
       {/* Comparative Matrix Grid */}
       <div className="overflow-x-auto thin-scroll pb-2">
-        <div className="min-w-[1060px]">
-          {/* Explicit Column Comparison Criteria Headers */}
-          <div
-            className="grid gap-2 mb-2"
-            style={{ gridTemplateColumns: '164px repeat(6, minmax(0, 1fr))' }}
-          >
-            <div className="px-2.5 py-2 flex flex-col justify-end">
-              <span className="font-mono-tech text-[10px] font-bold text-[#1D7BFF]">
-                LAB / 周期
-              </span>
+        <div className="min-w-[1080px]">
+          {/* Interactive Column Comparison Headers */}
+          <div className="grid gap-2 mb-2" style={{ gridTemplateColumns: matrixGridTemplate }}>
+            <div className="px-3 py-2 flex flex-col justify-end">
+              <span className="text-[11.5px] font-bold text-[#1356C8]">实验室 / 系列</span>
             </div>
-            {ATLAS_COLUMNS.map((col, idx) => (
-              <div
-                key={col.id}
-                className="px-3 py-2 rounded-[7px] bg-white/78 backdrop-blur-md border border-white shadow-2xs"
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="font-display text-[13px] font-bold text-[#132238]">
-                    {col.title}
-                  </span>
-                  <span className="font-mono-tech text-[10px] font-semibold text-[#1D7BFF]">
-                    G{idx + 1}
-                  </span>
-                </div>
-                <div className="text-[10.5px] text-[#466080] mt-0.5">{col.criterion}</div>
-              </div>
-            ))}
+            {ATLAS_COLUMNS.map((col, idx) => {
+              const isFocused = focusedColId === col.id;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  onClick={() => setFocusedColId((prev) => (prev === col.id ? null : col.id))}
+                  aria-pressed={isFocused}
+                  className={`px-3 py-2.5 rounded-[8px] border text-left transition-[background-color,border-color,color] duration-150 cursor-pointer ${
+                    isFocused
+                      ? 'bg-[#132238] text-white border-[#132238] shadow-xs'
+                      : 'bg-white/90 hover:bg-white border-[#D4E5F9] hover:border-[#1D7BFF]/60 text-[#101E33]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-display text-[13.5px] font-bold">{col.title}</span>
+                    <span
+                      className={`font-mono-tech text-[11px] font-bold ${
+                        isFocused ? 'text-[#7CC4FF]' : 'text-[#1356C8]'
+                      }`}
+                    >
+                      G{idx + 1}
+                    </span>
+                  </div>
+                  <div
+                    className={`text-[11.5px] mt-0.5 ${
+                      isFocused ? 'text-white/80' : 'text-[#506A87]'
+                    }`}
+                  >
+                    {col.criterion}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* 8 Lab Rows */}
+          {/* 11 Lab Rows */}
           <div className="space-y-1.5">
             {ATLAS_LABS.map((lab) => (
               <div
                 key={lab.id}
                 className="grid gap-2 items-stretch"
-                style={{ gridTemplateColumns: '164px repeat(6, minmax(0, 1fr))' }}
+                style={{ gridTemplateColumns: matrixGridTemplate }}
               >
                 {/* Row Label */}
-                <div className="px-3 py-2.5 rounded-[7px] bg-white/70 backdrop-blur-md border border-white flex flex-col justify-center shadow-2xs">
+                <div className="px-3.5 py-2.5 rounded-[8px] bg-white/90 border border-[#D4E5F9] flex flex-col justify-center">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="font-display text-[13px] font-bold text-[#132238] truncate">
+                    <span className="font-display text-[13.5px] font-bold text-[#101E33] truncate">
                       {lab.name}
                     </span>
-                    <span className="font-mono-tech text-[10px] font-semibold text-[#E0282E]">
+                    <span className="font-mono-tech text-[10.5px] font-bold text-[#D92329]">
                       {lab.periodTag}
                     </span>
                   </div>
-                  <div className="font-mono-tech text-[10.5px] text-[#1D7BFF] font-medium mt-0.5">
+                  <div className="font-mono-tech text-[11.5px] text-[#1356C8] font-semibold mt-0.5">
                     {lab.family}
                   </div>
-                  <div className="text-[10px] text-[#5C7696] mt-0.5 truncate">{lab.origin}</div>
+                  <div className="text-[11px] text-[#506A87] mt-0.5 truncate">{lab.origin}</div>
                 </div>
 
                 {/* 6 Archetype Cells */}
                 {ATLAS_COLUMNS.map((col) => {
                   const cellModels = modelsByCell.get(`${lab.id}::${col.id}`) ?? [];
+                  const colDimmed = Boolean(focusedColId && focusedColId !== col.id);
 
                   if (cellModels.length === 0) {
                     return (
                       <div
                         key={col.id}
-                        className="rounded-[7px] border border-dashed border-white/80 bg-white/28 backdrop-blur-[3px] flex items-center justify-center min-h-[96px]"
+                        className={`rounded-[8px] border border-dashed border-[#CBDDF2] bg-white/62 flex items-center justify-center min-h-[96px] transition-opacity duration-150 ${
+                          colDimmed ? 'opacity-35' : ''
+                        }`}
                         aria-hidden="true"
                       >
-                        <span className="font-mono-tech text-[10px] text-[#8DA5C4]">—</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#B5CDE8]" />
                       </div>
                     );
                   }
@@ -204,39 +230,36 @@ export function EcosystemAtlasView({
                             tabIndex={0}
                             onClick={() => onSelectModel(model)}
                             onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
+                              if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                                 e.preventDefault();
                                 onSelectModel(model);
                               }
                             }}
-                            className={`group relative flex-1 min-h-[96px] p-2.5 rounded-[7px] specimen-crystal border transition-all duration-150 cursor-pointer flex flex-col justify-between text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D7BFF] ${
+                            className={`group relative flex-1 min-h-[96px] p-2.5 rounded-[8px] specimen-crystal border transition-[transform,box-shadow,border-color,opacity] duration-150 ease-out cursor-pointer flex flex-col justify-between text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D7BFF] ${
                               isSelected
                                 ? 'border-[#1D7BFF] ring-2 ring-[#1D7BFF] ring-offset-1 ring-offset-white'
-                                : 'border-white hover:-translate-y-[1.5px]'
+                                : 'border-[#D4E5F9] hover:border-[#1D7BFF]/65 hover:-translate-y-[1.5px]'
                             } ${!isMatched ? 'opacity-22 grayscale' : ''}`}
                           >
-                            {/* 3px Luminous Spectral Left Edge */}
+                            {/* 3.5px Spectral Left Edge */}
                             <span
-                              className="absolute left-0 top-1.5 bottom-1.5 w-[3.5px] rounded-r-full"
-                              style={{
-                                backgroundColor: model.accentHex,
-                                boxShadow: `0 0 8px ${model.accentHex}66`,
-                              }}
+                              className="absolute left-0 top-2 bottom-2 w-[3.5px] rounded-r-full"
+                              style={{ backgroundColor: model.accentHex }}
                               aria-hidden="true"
                             />
 
                             {/* Top meta */}
-                            <div className="flex items-center justify-between gap-1 pl-1">
-                              <span className="font-mono-tech text-[10px] font-medium text-[#5C7696]">
+                            <div className="flex items-center justify-between gap-1 pl-1.5">
+                              <span className="font-mono-tech text-[10.5px] font-semibold text-[#506A87]">
                                 {model.atomicTag}
                               </span>
-                              <div className="flex items-center gap-1">
+                              <div className="flex items-center gap-1.5">
                                 {model.openWeight && (
                                   <span
                                     title="开放权重"
-                                    className="inline-flex items-center gap-0.5 font-mono-tech text-[9.5px] px-1.5 py-0.2 rounded bg-[#EAF4FF] text-[#1D7BFF] font-semibold"
+                                    className="inline-flex items-center gap-0.5 text-[10.5px] text-[#1356C8] font-semibold"
                                   >
-                                    <LockOpen size={9.5} weight="bold" />
+                                    <LockOpen size={10} weight="bold" aria-hidden="true" />
                                     开源
                                   </span>
                                 )}
@@ -248,38 +271,38 @@ export function EcosystemAtlasView({
                                   }}
                                   title={`将 ${model.name} 加入分子合成台`}
                                   aria-label={`将 ${model.name} 加入分子合成台`}
-                                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity w-4.5 h-4.5 rounded-[4px] bg-[#1D7BFF] hover:bg-[#E0282E] text-white flex items-center justify-center cursor-pointer"
+                                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-[opacity,background-color] duration-150 w-5 h-5 rounded-[4px] bg-[#132238] hover:bg-[#D92329] text-white flex items-center justify-center cursor-pointer"
                                 >
                                   <Plus size={11} weight="bold" />
                                 </button>
                               </div>
                             </div>
 
-                            {/* Center Symbol & Name + Compact Dual Rank Pills */}
-                            <div className="pl-1 my-1">
+                            {/* Center Symbol & Name + Compact Rank Readout */}
+                            <div className="pl-1.5 my-1">
                               <div className="flex items-baseline gap-1.5">
-                                <span className="font-display text-[17px] font-bold text-[#132238] leading-none">
+                                <span className="font-display text-[17.5px] font-bold text-[#101E33] leading-none">
                                   {model.symbol}
                                 </span>
-                                <span className="text-[11.5px] font-semibold text-[#132238] truncate">
+                                <span className="text-[12.5px] font-semibold text-[#101E33] truncate">
                                   {model.name.replace(/^Gemini 4 |^Claude |^DeepSeek |^Llama 4 /, '')}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-1.5 mt-1 font-mono-tech text-[10px] text-[#466080] flex-wrap">
+                              <div className="flex items-center gap-1.5 mt-1 font-mono-tech text-[11px] text-[#3C5470] flex-wrap">
                                 <span>{model.contextWindow}</span>
                                 <span>·</span>
-                                <span>
+                                <span className="font-semibold text-[#101E33]">
                                   {model.inputPricePerM !== null
-                                    ? `$${model.inputPricePerM}/M`
+                                    ? `${formatUsd(model.inputPricePerM, true)}/M`
                                     : '自托管'}
                                 </span>
                                 {rankInfo?.aaRank !== undefined && (
-                                  <span className="text-[9px] font-bold px-1 rounded bg-[#EAF4FF] text-[#1D7BFF]">
+                                  <span className="text-[10.5px] font-bold text-[#1356C8]">
                                     AA#{rankInfo.aaRank}
                                   </span>
                                 )}
                                 {rankInfo?.designRank !== undefined && (
-                                  <span className="text-[9px] font-bold px-1 rounded bg-[#FFF1F2] text-[#E0282E]">
+                                  <span className="text-[10.5px] font-bold text-[#D92329]">
                                     {rankInfo.designBoard === 'WebDev' ? '设' : 'DA'}#{rankInfo.designRank}
                                   </span>
                                 )}
@@ -288,17 +311,17 @@ export function EcosystemAtlasView({
 
                             {/* Orthogonal Bottom Heatmap Gauge */}
                             {metricVal !== null && (
-                              <div className="pl-1 mt-1 flex items-center gap-1.5">
-                                <div className="flex-1 h-[3px] rounded-full bg-[#DCE9F8] overflow-hidden">
+                              <div className="pl-1.5 mt-1 flex items-center gap-1.5">
+                                <div className="flex-1 h-[3.5px] rounded-full bg-[#DCE9F8] overflow-hidden">
                                   <div
-                                    className="h-full rounded-full transition-all duration-300"
+                                    className="h-full rounded-full transition-[width] duration-300 ease-out"
                                     style={{
                                       width: `${metricVal}%`,
                                       backgroundColor: model.accentHex,
                                     }}
                                   />
                                 </div>
-                                <span className="font-mono-tech text-[9.5px] font-bold text-[#132238]">
+                                <span className="font-mono-tech text-[10.5px] font-bold text-[#101E33]">
                                   {metricVal}
                                 </span>
                               </div>

@@ -15,6 +15,7 @@ import { GEMINI_MODELS, GOOGLE_SISTER_MODELS } from '../../data/geminiModels';
 import { getElementRankings, RANKINGS_BY_MODEL_ID } from '../../data/leaderboards';
 import type { AtlasModel, CardRarity } from '../../types/periodic';
 import { ModelFoilCard, type FoilCardData } from '../ModelFoilCard';
+import { formatPricePair } from '../../utils/format';
 
 interface MobileCardGalleryViewProps {
   searchQuery: string;
@@ -246,7 +247,7 @@ export function MobileCardGalleryView({
           </div>
 
           {/* Horizontal Scrollable Lab Filter Pills */}
-          <div className="-mx-1 px-1 overflow-x-auto no-scrollbar flex items-center gap-1.5">
+          <div className="-mx-1 px-1 overflow-x-auto no-scrollbar scroll-fade-x flex items-center gap-1.5">
             {[
               { id: 'all', label: '全部' },
               { id: 'google', label: 'Gemini 4' },
@@ -372,7 +373,8 @@ export function MobileCardGalleryView({
                     }
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+                    // 仅响应容器自身的按键，避免截走内层「加入合成台」按钮的原生激活
+                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                       e.preventDefault();
                       if (m.linkedElementNumber) onSelectElement(m.linkedElementNumber);
                       else onSelectAtlasModel(m);
@@ -488,9 +490,7 @@ export function MobileCardGalleryView({
                       </span>
                     </div>
                     <div className="font-mono-tech text-[11px] font-bold text-[#132238] shrink-0">
-                      {m.inputPricePerM !== null && m.outputPricePerM !== null
-                        ? `$${m.inputPricePerM}/$${m.outputPricePerM}`
-                        : '开源自托管'}
+                      {formatPricePair(m.inputPricePerM, m.outputPricePerM, { compact: true, separator: '/', fallback: '开源自托管' })}
                     </div>
                   </div>
                 </div>
